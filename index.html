@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>মেসার্স সুমন এন্টারপ্রাইজ - ডিলার পোর্টাল</title>
+    <style>
+        :root {
+            --primary: #1e3a8a; --secondary: #2563eb; --success: #16a34a;
+            --danger: #dc2626; --warning: #d97706; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: 'Nikosh', 'SolaimanLipi', 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); padding-bottom: 50px; }
+
+        #loginScreen {
+            max-width: 400px; margin: 70px auto; background: white; padding: 32px;
+            border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center;
+        }
+        #loginScreen h2 { color: #b91c1c; font-size: 22px; margin-bottom: 6px; }
+        .login-input { width: 100%; padding: 11px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+        .btn-login { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+            color: white; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+        }
+        .user-badge { background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .btn-logout { background: var(--danger); color: white; border: none; padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 12.5px; font-weight: bold; }
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+        .company-selector-bar {
+            background: white; padding: 14px 20px; border-radius: 12px; margin-bottom: 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05); border: 2px solid #bfdbfe;
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        }
+        .company-selector-bar label { font-size: 16px; font-weight: bold; color: var(--primary); }
+        .comp-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .company-selector-bar select {
+            padding: 9px 14px; font-size: 14.5px; font-weight: bold; color: #1e3a8a;
+            border: 2px solid #2563eb; border-radius: 8px; background: #eff6ff; min-width: 220px; cursor: pointer;
+        }
+        .btn-manage-comp {
+            padding: 9px 13px; background: #0f172a; color: white; border: none; border-radius: 8px;
+            font-size: 13px; font-weight: bold; cursor: pointer;
+        }
+
+        .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+        @media (max-width: 650px) { .summary-grid { grid-template-columns: 1fr; } }
+        .card { background: var(--card); padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-top: 4px solid var(--primary); }
+        .card.green { border-top-color: var(--success); }
+        .card.orange { border-top-color: var(--warning); }
+        .card h3 { font-size: 13px; color: #64748b; margin-bottom: 6px; }
+        .card .amount { font-size: 21px; font-weight: bold; }
+
+        .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+        .tab-btn { padding: 10px 16px; border: 1px solid #cbd5e1; background: white; color: var(--text); border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13.5px; }
+        .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .tab-dropdown {
+            padding: 10px 14px; border: 2px solid #2563eb; background: #eff6ff; color: #1e3a8a;
+            border-radius: 8px; font-weight: bold; font-size: 13.5px; cursor: pointer;
+        }
+
+        .panel { background: var(--card); padding: 20px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); margin-bottom: 20px; display: none; }
+        .panel.active { display: block; }
+        .panel h2 { font-size: 17px; margin-bottom: 15px; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 13px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+        .form-group input, .form-group select { padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px; }
+
+        .date-box { position: relative; display: flex; align-items: center; cursor: pointer; }
+        .date-box input[type="text"] { width: 100%; background: white; cursor: pointer; font-weight: 600; }
+        .date-box input[type="date"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+        .btn-submit { margin-top: 15px; padding: 11px 22px; background: var(--success); color: white; border: none; border-radius: 7px; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .btn-cancel { margin-top: 15px; padding: 11px 18px; background: #64748b; color: white; border: none; border-radius: 7px; font-size: 14px; cursor: pointer; margin-left: 8px; }
+        .btn-truck-toggle { margin-top: 12px; padding: 8px 14px; background: #eff6ff; color: #1e3a8a; border: 1px dashed #2563eb; border-radius: 7px; font-size: 13px; font-weight: bold; cursor: pointer; }
+        .loads-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 14px; }
+        .load-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
+        .load-box h4 { color: #1e3a8a; font-size: 13.5px; margin-bottom: 8px; border-bottom: 1px dashed #94a3b8; padding-bottom: 4px; display: flex; justify-content: space-between; }
+        .size-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+        .size-mini-grid label { font-size: 11.5px; color: #475569; font-weight: bold; }
+        .size-mini-grid input { padding: 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 13px; width: 100%; }
+
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+        .filter-bar input, .filter-bar select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; }
+        .btn-print { background: var(--primary); color: white; border: none; padding: 8px 15px; border-radius: 7px; cursor: pointer; margin-left: auto; font-size: 13px; font-weight: bold; }
+
+        .table-responsive { overflow-x: auto; }
+        table.ledger-table { width: 100%; border-collapse: collapse; font-size: 13px; background: white; }
+        table.ledger-table th, table.ledger-table td { padding: 9px 10px; border: 1px solid #e2e8f0; text-align: left; }
+        table.ledger-table th { background: #f8fafc; font-weight: 700; color: #1e293b; }
+        .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; display: inline-block; }
+        .badge-pay { background: #dcfce7; color: #166534; }
+        .badge-del { background: #ffedd5; color: #9a3412; }
+        .btn-edit { background: var(--warning); color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; margin-right: 4px; }
+        .btn-del { background: var(--danger); color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; }
+        #syncStatus { font-size: 12.5px; padding: 5px 12px; border-radius: 15px; background: #dcfce7; color: #166534; font-weight: bold; }
+
+        .a4-page {
+            width: 210mm; min-height: 297mm; background: white; margin: 15px auto;
+            padding: 12mm 16mm; box-shadow: 0 0 15px rgba(0,0,0,0.12); font-size: 14.5px; line-height: 1.45; color: #000;
+        }
+        .pad-header { text-align: center; border-bottom: 3px double #dc2626; padding-bottom: 8px; margin-bottom: 14px; }
+        .pad-bismillah { color: #15803d; font-size: 13px; font-weight: bold; }
+        .pad-title { color: #dc2626; font-size: 30px; font-weight: bold; line-height: 1.1; margin: 2px 0; }
+        .pad-prop { font-size: 14px; font-weight: bold; }
+        .pad-dealer { color: #dc2626; font-size: 14px; font-weight: bold; }
+        .pad-address { color: #7e22ce; font-size: 13px; font-weight: bold; }
+        .a4-page table { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; font-size: 13px; }
+        .a4-page th, .a4-page td { border: 1px solid #000; padding: 4px 6px; text-align: center; }
+        .three-boxes { display: flex; justify-content: space-between; gap: 10px; margin: 10px 0 15px 0; }
+        .three-boxes table { width: 32.5%; margin: 0; }
+        .sig-row { display: flex; justify-content: space-between; margin-top: 40px; text-align: center; font-size: 13.5px; }
+        .sig-bottom { text-align: center; margin-top: 50px; font-size: 13.5px; }
+        .sig-bottom span { display: inline-block; border-top: 1px dotted #000; padding: 5px 25px 0 25px; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .no-print, header, .company-selector-bar, .summary-grid, .tabs, .filter-bar, .doc-controls { display: none !important; }
+            .panel, #ledgerSection, #allCompaniesOverview { display: none !important; }
+            body.print-noc #nocTab { display: block !important; box-shadow: none; padding: 0; margin: 0; }
+            body.print-po #poTab { display: block !important; box-shadow: none; padding: 0; margin: 0; }
+            body.print-truck #truckTab { display: block !important; box-shadow: none; padding: 0; margin: 0; }
+            body.print-report #reportTab { display: block !important; box-shadow: none; padding: 0; margin: 0; }
+            body.print-all #allCompaniesOverview { display: block !important; box-shadow: none; }
+            body.print-ledger #ledgerSection { display: block !important; box-shadow: none; }
+            .a4-page { box-shadow: none; margin: 0; width: 100%; padding: 8mm 12mm; }
+        }
+    </style>
+</head>
+<body>
+<div id="loginScreen">
+    <h2>মেসার্স সুমন এন্টারপ্রাইজ</h2>
+    <p style="font-size:13px; color:#64748b; margin-bottom:18px;">ডিলার ও কোম্পানি অফিসার লগইন</p>
+    <select id="loginUserSelect" class="login-input"></select>
+    <input type="password" id="loginPassword" class="login-input" placeholder="পাসওয়ার্ড দিন">
+    <button class="btn-login" onclick="handleLogin()">লগইন করুন</button>
+</div>
+
+<div id="appSection" style="display:none;">
+    <header>
+        <div><h1 style="font-size:20px;">মেসার্স সুমন এন্টারপ্রাইজ - ডিলার পোর্টাল</h1></div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="syncStatus">⏳ অটো সিঙ্ক অপেক্ষমাণ...</span>
+            <span class="user-badge" id="loggedUserBadge"></span>
+            <button class="btn-logout" onclick="logout()">লগআউট</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="company-selector-bar">
+            <label for="activeCompanySelect">🏢 কোম্পানি সিলেক্ট করুন:</label>
+            <div class="comp-controls">
+                <select id="activeCompanySelect" onchange="onGlobalCompanySwitch()"></select>
+                <button type="button" id="btnManageComp" class="btn-manage-comp" onclick="toggleCompanyManager()">⚙️ কোম্পানি যোগ/এডিট</button>
+            </div>
+        </div>
+
+        <div id="companyManagerPanel" class="panel" style="border:2px solid #2563eb;">
+            <h2>⚙️ কোম্পানি ব্যবস্থাপনা (Google Drive-এ স্থায়ীভাবে সেভ হবে)</h2>
+            <div class="form-grid" style="margin-bottom:14px;">
+                <div class="form-group"><label>নতুন কোম্পানির নাম *</label><input type="text" id="newCompName" placeholder="যেমন: GPH Ispat বা AKS Steel"></div>
+                <div class="form-group">
+                    <label>পণ্যের ধরন *</label>
+                    <select id="newCompType"><option value="রড (Rod)">রড (Rod)</option><option value="সিমেন্ট (Cement)">সিমেন্ট (Cement)</option></select>
+                </div>
+                <div class="form-group"><label>অফিসার পাসওয়ার্ড *</label><input type="text" id="newCompPass" placeholder="যেমন: gph123"></div>
+                <div class="form-group" style="justify-content:flex-end;">
+                    <button type="button" class="btn-submit" style="margin-top:0;" onclick="addNewCompany()">➕ কোম্পানি যোগ করুন</button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="ledger-table">
+                    <thead><tr><th>কোম্পানির নাম</th><th>ধরন</th><th>অফিসার পাসওয়ার্ড</th><th>অ্যাকশন</th></tr></thead>
+                    <tbody id="companyListBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <div class="card green"><h3>মোট পেমেন্ট (জমা)</h3><div class="amount" id="totalPayment">৳ 0</div></div>
+            <div class="card orange"><h3>মোট মাল ডেলিভারি</h3><div class="amount" id="totalDelivery">৳ 0</div></div>
+            <div class="card"><h3>অবশিষ্ট ব্যালেন্স</h3><div class="amount" id="inHandBalance">৳ 0</div></div>
+        </div>
+
+        <div id="allCompaniesOverview" class="card" style="border-top:none; display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h2 style="font-size:17px; color:var(--primary);">📊 সব কোম্পানির সারসংক্ষেপ (Summary Report)</h2>
+                <button class="btn-print" onclick="printDoc('print-all')">🖨️ সামারি প্রিন্ট</button>
+            </div>
+            <div class="table-responsive">
+                <table class="ledger-table">
+                    <thead>
+                        <tr><th>কোম্পানির নাম</th><th>পণ্যের ধরন</th><th>মোট পেমেন্ট (জমা)</th><th>মোট ডেলিভারি (টাকা)</th><th>অবশিষ্ট ব্যালেন্স</th><th>মোট পরিমাণ</th></tr>
+                    </thead>
+                    <tbody id="allCompOverviewBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div id="singleCompanyWorkspace" style="display:none;">
+            <div class="tabs">
+                <button class="tab-btn active" id="tabBtnDel" onclick="openTab('deliveryTab', this)">🚚 অর্ডার ও ডেলিভারি</button>
+                <button class="tab-btn" id="tabBtnPay" onclick="openTab('paymentTab', this)">💳 টাকা জমা (Payment)</button>
+                <select id="moreTabsSelect" class="tab-dropdown" onchange="openDropdownTab(this)">
+                    <option value="">📄 ডকুমেন্ট ও রিপোর্ট ▾</option>
+                    <option value="reportTab">📊 কোম্পানি ও তারিখ রিপোর্ট</option>
+                    <option value="nocTab">📄 ১. অনাপত্তিপত্র (NOC)</option>
+                    <option value="poTab">📑 ২. Purchase Order (PO)</option>
+                    <option value="truckTab">🚛 ৩. পণ্য সরবরাহ (ট্রাক)</option>
+                </select>
+            </div>
+
+            <div id="deliveryTab" class="panel active">
+                <h2 id="delFormTitle">অর্ডার ও ডেলিভারি এন্ট্রি — <span class="active-comp-name"></span></h2>
+                <form id="deliveryForm">
+                    <input type="hidden" id="delEditId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>তারিখ (দিন/মাস/বছর) *</label>
+                            <div class="date-box">
+                                <input type="text" id="delDate" readonly required>
+                                <input type="date" id="delDatePicker" onchange="syncDateInput('delDatePicker', 'delDate')">
+                            </div>
+                        </div>
+                        <div class="form-group" id="sourceTypeGroup" style="display:none;">
+                            <label>ডেলিভারি উৎস (সিমেন্ট) *</label>
+                            <select id="delSourceType" onchange="applyLastRate()">
+                                <option value="কোম্পানি (Factory)">কোম্পানি (Factory)</option>
+                                <option value="ডিপো (Depot)">ডিপো (Depot)</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>O.D / NOC / PO নং (ঐচ্ছিক)</label><input type="text" id="delNoc" placeholder="OD-1025"></div>
+                        <div class="form-group"><label id="qtyLabel">মোট পরিমাণ (টন) *</label><input type="number" step="0.001" id="delQty" oninput="calcTotal()" required></div>
+                        <div class="form-group"><label id="rateLabel">দর / রেট *</label><input type="number" step="0.01" id="delRate" oninput="calcTotal()" required></div>
+                        <div class="form-group"><label>মোট মালের দাম (টাকা)</label><input type="number" id="delTotalAmount" readonly style="background:#f1f5f9; font-weight:bold;"></div>
+                        <div class="form-group"><label>ডেলিভারি সাইট / স্থান *</label><input type="text" id="delSite" placeholder="রংপুর গোডাউন / সাইট" required></div>
+                    </div>
+
+                    <div id="cementTruckToggleBar" style="display:none;">
+                        <button type="button" class="btn-truck-toggle" onclick="toggleCementTruckInfo()">🚛 ট্রাক ও ড্রাইভার তথ্য যোগ করুন (দেখুন / লুকান)</button>
+                    </div>
+
+                    <div id="truckFieldsWrapper" class="form-grid" style="margin-top:12px;">
+                        <div class="form-group"><label>ট্রাক নম্বর (ঐচ্ছিক)</label><input type="text" id="truckNo" placeholder="ঢাকা মেট্রো-ট-১১-২২৩৩"></div>
+                        <div class="form-group"><label>ড্রাইভারের নাম (ঐচ্ছিক)</label><input type="text" id="driverInfo" placeholder="মোঃ রহিম"></div>
+                        <div class="form-group"><label>ড্রাইভারের ফোন নং</label><input type="text" id="driverPhone" placeholder="017XXXXXXXX"></div>
+                        <div class="form-group"><label>গাড়ি ভাড়া (টাকা)</label><input type="number" step="0.01" id="truckRent" placeholder="0"></div>
+                    </div>
+
+                    <div id="rodLoadSection" class="loads-wrapper">
+                        <div class="load-box">
+                            <h4><span>1st Load (প্রথম লোড)</span> <span id="load1Total" style="color:#16a34a;">0 KG</span></h4>
+                            <div class="size-mini-grid">
+                                <div><label>08 mm</label><input type="number" class="l1-sz" data-sz="08 mm" oninput="calcLoads()"></div>
+                                <div><label>10 mm</label><input type="number" class="l1-sz" data-sz="10 mm" oninput="calcLoads()"></div>
+                                <div><label>12 mm</label><input type="number" class="l1-sz" data-sz="12 mm" oninput="calcLoads()"></div>
+                                <div><label>16 mm</label><input type="number" class="l1-sz" data-sz="16 mm" oninput="calcLoads()"></div>
+                                <div><label>20 mm</label><input type="number" class="l1-sz" data-sz="20 mm" oninput="calcLoads()"></div>
+                                <div><label>25 mm</label><input type="number" class="l1-sz" data-sz="25 mm" oninput="calcLoads()"></div>
+                            </div>
+                        </div>
+                        <div class="load-box">
+                            <h4><span>2nd Load (দ্বিতীয় লোড)</span> <span id="load2Total" style="color:#16a34a;">0 KG</span></h4>
+                            <div class="size-mini-grid">
+                                <div><label>08 mm</label><input type="number" class="l2-sz" data-sz="08 mm" oninput="calcLoads()"></div>
+                                <div><label>10 mm</label><input type="number" class="l2-sz" data-sz="10 mm" oninput="calcLoads()"></div>
+                                <div><label>12 mm</label><input type="number" class="l2-sz" data-sz="12 mm" oninput="calcLoads()"></div>
+                                <div><label>16 mm</label><input type="number" class="l2-sz" data-sz="16 mm" oninput="calcLoads()"></div>
+                                <div><label>20 mm</label><input type="number" class="l2-sz" data-sz="20 mm" oninput="calcLoads()"></div>
+                                <div><label>25 mm</label><input type="number" class="l2-sz" data-sz="25 mm" oninput="calcLoads()"></div>
+                            </div>
+                        </div>
+                        <div class="load-box">
+                            <h4><span>3rd Load (তৃতীয় লোড)</span> <span id="load3Total" style="color:#16a34a;">0 KG</span></h4>
+                            <div class="size-mini-grid">
+                                <div><label>08 mm</label><input type="number" class="l3-sz" data-sz="08 mm" oninput="calcLoads()"></div>
+                                <div><label>10 mm</label><input type="number" class="l3-sz" data-sz="10 mm" oninput="calcLoads()"></div>
+                                <div><label>12 mm</label><input type="number" class="l3-sz" data-sz="12 mm" oninput="calcLoads()"></div>
+                                <div><label>16 mm</label><input type="number" class="l3-sz" data-sz="16 mm" oninput="calcLoads()"></div>
+                                <div><label>20 mm</label><input type="number" class="l3-sz" data-sz="20 mm" oninput="calcLoads()"></div>
+                                <div><label>25 mm</label><input type="number" class="l3-sz" data-sz="25 mm" oninput="calcLoads()"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="delSubmitBtn">✅ অর্ডার ও ডেলিভারি সেভ করুন</button>
+                    <button type="button" class="btn-cancel" id="delCancelBtn" style="display:none;" onclick="resetDelForm()">বাতিল</button>
+                </form>
+            </div>
+            <div id="paymentTab" class="panel">
+                <h2 id="payFormTitle">কোম্পানিতে টাকা জমা — <span class="active-comp-name"></span></h2>
+                <form id="paymentForm">
+                    <input type="hidden" id="payEditId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>জমার তারিখ (দিন/মাস/বছর) *</label>
+                            <div class="date-box">
+                                <input type="text" id="payDate" readonly required>
+                                <input type="date" id="payDatePicker" onchange="syncDateInput('payDatePicker', 'payDate')">
+                            </div>
+                        </div>
+                        <div class="form-group"><label>গ্রাহকের নাম *</label><input type="text" id="payCustomer" placeholder="সুমন এন্টারপ্রাইজ / টিপু সুলতান" required></div>
+                        <div class="form-group"><label>ব্যাংকের নাম *</label><input type="text" id="payBank" placeholder="যমুনা ব্যাংক / UCB Bank" required></div>
+                        <div class="form-group"><label>ব্রাঞ্চের নাম *</label><input type="text" id="payBranch" placeholder="রংপুর টু আগ্রাবাদ" required></div>
+                        <div class="form-group"><label>একাউন্ট নম্বর</label><input type="text" id="payAccount" placeholder="0480210009644"></div>
+                        <div class="form-group"><label>পেমেন্ট মোড *</label><input type="text" id="payMethod" placeholder="ট্রান্সফার / Cash / Cheque" required></div>
+                        <div class="form-group"><label>টাকার পরিমাণ *</label><input type="number" step="0.01" id="payAmount" required></div>
+                        <div class="form-group"><label>নোট</label><input type="text" id="payNote"></div>
+                    </div>
+                    <button type="submit" class="btn-submit" id="paySubmitBtn">💰 পেমেন্ট সেভ করুন</button>
+                    <button type="button" class="btn-cancel" id="payCancelBtn" style="display:none;" onclick="resetPayForm()">বাতিল</button>
+                </form>
+            </div>
+
+            <div id="reportTab" class="panel">
+                <h2>📊 কোম্পানি ও তারিখ ভিত্তিক রিপোর্ট — <span class="active-comp-name"></span></h2>
+                <div class="filter-bar">
+                    <div class="form-group">
+                        <label>তারিখ থেকে</label>
+                        <div class="date-box">
+                            <input type="text" id="repFromDate" readonly>
+                            <input type="date" id="repFromPicker" onchange="syncDateInput('repFromPicker', 'repFromDate'); renderCompanyReport();">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>তারিখ পর্যন্ত</label>
+                        <div class="date-box">
+                            <input type="text" id="repToDate" readonly>
+                            <input type="date" id="repToPicker" onchange="syncDateInput('repToPicker', 'repToDate'); renderCompanyReport();">
+                        </div>
+                    </div>
+                    <button class="btn-print" style="margin-top:18px;" onclick="printDoc('print-report')">🖨️ রিপোর্ট প্রিন্ট / PDF</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="ledger-table">
+                        <thead><tr><th>কোম্পানি</th><th>মোট পেমেন্ট (জমা)</th><th>মোট ডেলিভারি (টাকা)</th><th>অবশিষ্ট ব্যালেন্স</th><th>মোট পরিমাণ</th></tr></thead>
+                        <tbody id="companyReportBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="nocTab" class="panel">
+                <div class="doc-controls" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>তারিখ থেকে</label>
+                            <div class="date-box">
+                                <input type="text" id="nocFromDate" readonly>
+                                <input type="date" id="nocFromPicker" onchange="syncDateInput('nocFromPicker', 'nocFromDate'); generateDocs();">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>তারিখ পর্যন্ত</label>
+                            <div class="date-box">
+                                <input type="text" id="nocToDate" readonly>
+                                <input type="date" id="nocToPicker" onchange="syncDateInput('nocToPicker', 'nocToDate'); generateDocs();">
+                            </div>
+                        </div>
+                        <div class="form-group"><label>চিঠির তারিখ</label><input type="text" id="nocLetterDate" oninput="generateDocs()"></div>
+                    </div>
+                    <div style="margin-top:8px;">
+                        <label style="font-size:12px; font-weight:bold;">🖋️ ডিজিটাল সিল ও স্বাক্ষর আপলোড:</label>
+                        <input type="file" accept="image/*" onchange="loadSignature(event)" style="font-size:12px;">
+                    </div>
+                    <button class="btn-submit" style="background:#1e3a8a;" onclick="printDoc('print-noc')">🖨️ অনাপত্তিপত্র (NOC) প্রিন্ট / PDF</button>
+                </div>
+
+                <div class="a4-page">
+                    <div style="margin-bottom:14px;">তারিখ- <span id="outNocDate"></span></div>
+                    <div style="margin-bottom:14px; white-space:pre-line;">বরাবর
+পরিচালক (সেলস এন্ড মার্কেটিং)
+<span class="cFull">কেএসআরএম স্টিল প্ল্যান্ট লিমিটেড</span>
+আগ্রাবাদ, চট্টগ্রাম / ঢাকা, বাংলাদেশ।</div>
+                    <div style="font-weight:bold; margin-bottom:14px;">বিষয়ঃ পণ্য বিক্রয়ের বিপরীতে টাকা জমাদান প্রসঙ্গে অনাপত্তিপত্র।</div>
+                    <div style="text-align:justify; margin-bottom:14px;">
+                        জনাব<br>বিনীত নিবেদন এই যে, আমি <strong>মো: মেহেমুদ হাসান</strong> <span class="cShort">কেএসআরএম</span> এর একজন ডিলার। আমি নিম্নে উল্লেখিত গ্রাহক এর নিকট <span class="cCode">KSRM রড</span> বিক্রয় করি। গ্রাহক/ তার পক্ষে পে অর্ডার/ ব্যাংক ড্রাফ্ট/ চেক অথবা ক্যাশ এর মাধ্যমে <span class="cFull">কেএসআরএম স্টিল প্ল্যান্ট লিমিটেড</span> এর নিম্নে উল্লেখিত ব্যাংক হিসাব নম্বরে পণ্য ক্রয়ের বিপরীতে মূল্য / টাকা জমা করেন।
+                    </div>
+                    <div style="font-weight:bold;">ডিলার এর তথ্যঃ-</div>
+                    <table>
+                        <thead><tr><th>ডিলারের নাম</th><th>স্বত্বাধিকারীর নাম</th><th>কোড নম্বর</th></tr></thead>
+                        <tbody><tr><td>মেসার্স সুমন এন্টারপ্রাইজ</td><td>মো: মেহেমুদ হাসান</td><td>৭৭৮১২</td></tr></tbody>
+                    </table>
+                    <div style="font-weight:bold;">গ্রাহকের ব্যাংক লেনদেন এর তথ্যঃ-</div>
+                    <table>
+                        <thead><tr><th>গ্রাহকের নাম</th><th>ব্যাংক এর নাম</th><th>ব্রাঞ্চ এর নাম</th><th>একাউন্ট নম্বর</th><th>পেমেন্ট মোড</th><th>টাকার পরিমান</th><th>তারিখ</th></tr></thead>
+                        <tbody id="nocAutoTableBody"></tbody>
+                    </table>
+                    <div style="text-align:justify; margin-top:12px;">ভবিষ্যতে উক্ত লেন-দেন বিষয়ক সকল দায়বদ্ধতা আমি/ডিলার বহন করব এবং এ বিষয়ে <span class="cFull">কেএসআরএম স্টিল প্ল্যান্ট লিমিটেড</span> কোম্পানীর উপর কোন ধরনের দায় বর্তাবে না।</div>
+                    <div style="margin-top:12px;">ধন্যবাদান্তে</div>
+                    <div class="sig-row">
+                        <div style="width:31%; text-align:center;">
+                            <img class="dealer-sig-preview" src="" style="max-height:50px; max-width:140px; display:none; margin:0 auto;">
+                            <div class="sig-spacer" style="height:40px;"></div>
+                            <div style="border-top: 1px dotted #000; padding-top: 5px;">সংশ্লিষ্ট ডিলার এর সিল ও স্বাক্ষর</div>
+                        </div>
+                        <div style="width:31%; text-align:center;"><div style="height:40px;"></div><div style="border-top: 1px dotted #000; padding-top: 5px;">সেলস্ অফিসারের স্বাক্ষর</div></div>
+                        <div style="width:31%; text-align:center;"><div style="height:40px;"></div><div style="border-top: 1px dotted #000; padding-top: 5px;">ইনচার্জ এর স্বাক্ষর</div></div>
+                    </div>
+                    <div class="sig-bottom"><span>ডিলার অপারেশন এর স্বাক্ষর</span></div>
+                </div>
+            </div>
+            <div id="poTab" class="panel">
+                <div class="doc-controls" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>তারিখ সিলেক্ট করুন</label>
+                            <div class="date-box">
+                                <input type="text" id="poDateSelect" readonly>
+                                <input type="date" id="poDatePicker" onchange="syncDateInput('poDatePicker', 'poDateSelect'); generateDocs();">
+                            </div>
+                        </div>
+                        <div class="form-group"><label>সূত্র নং (ঐচ্ছিক)</label><input type="text" id="poRefNo" oninput="generateDocs()"></div>
+                    </div>
+                    <button class="btn-submit" style="background:#1e3a8a;" onclick="printDoc('print-po')">🖨️ Purchase Order (PO) প্রিন্ট / PDF</button>
+                </div>
+                <div id="poPagesContainer"></div>
+            </div>
+
+            <div id="truckTab" class="panel">
+                <div class="doc-controls" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>ডেলিভারি তারিখ সিলেক্ট করুন</label>
+                            <div class="date-box">
+                                <input type="text" id="trDateSelect" readonly>
+                                <input type="date" id="trDatePicker" onchange="syncDateInput('trDatePicker', 'trDateSelect'); generateDocs();">
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-submit" style="background:#1e3a8a;" onclick="printDoc('print-truck')">🖨️ পণ্য সরবরাহ (ট্রাক চিঠি) প্রিন্ট / PDF</button>
+                </div>
+                <div id="truckPagesContainer"></div>
+            </div>
+
+            <div id="ledgerSection" class="card" style="border-top: none;">
+                <h2 style="font-size: 17px; margin-bottom: 12px; color: var(--primary);">📊 হিসাবের তালিকা — <span class="active-comp-name"></span></h2>
+                <div class="filter-bar">
+                    <input type="text" id="searchBox" onkeyup="renderTable()" placeholder="🔍 গ্রাহক, সাইট, O.D/NOC, ট্রাক...">
+                    <div class="date-box" style="width:155px;">
+                        <input type="text" id="filterDateText" placeholder="📅 তারিখ ফিল্টার" readonly>
+                        <input type="date" id="filterDatePicker" onchange="syncDateInput('filterDatePicker', 'filterDateText'); renderTable();">
+                    </div>
+                    <button type="button" onclick="clearDateFilter()" style="padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; background:white; cursor:pointer; font-size:12px;">সব তারিখ</button>
+                    <select id="filterSite" onchange="renderTable()"><option value="ALL">সব ডেলিভারি সাইট</option></select>
+                    <select id="filterType" onchange="renderTable()">
+                        <option value="ALL">সব লেনদেন</option>
+                        <option value="DELIVERY">শুধু অর্ডার/ডেলিভারি</option>
+                        <option value="PAYMENT">শুধু পেমেন্ট</option>
+                    </select>
+                    <button class="btn-print" onclick="printDoc('print-ledger')">🖨️ লেজার প্রিন্ট</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="ledger-table">
+                        <thead>
+                            <tr>
+                                <th>তারিখ</th><th>উৎস / বিবরণ</th><th>পরিমাণ ও রেট / ব্যাংক</th><th>ডেলিভারি সাইট</th>
+                                <th>ট্রাক ও ড্রাইভার</th><th>গাড়ি ভাড়া</th><th>জমা (+)</th><th>মালের দাম (-)</th><th class="no-print">অ্যাকশন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledgerBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwjluhNBOdBDjylytog2kenR1xDW_3uqDYTgD-Cd9UHeLl33rl5OG15JJsmM28KsSIk4w/exec";
+    const ADMIN_PASSWORD = "admin123";
+    const DELETE_PASSWORD = "9999";
+
+    const DEFAULT_COMPANIES = [
+        { name: "KSRM Steel", type: "রড (Rod)", pass: "ksrm123" },
+        { name: "BSRM Steel", type: "রড (Rod)", pass: "bsrm123" },
+        { name: "Crown Cement", type: "সিমেন্ট (Cement)", pass: "crown123" },
+        { name: "Shah Cement", type: "সিমেন্ট (Cement)", pass: "shah123" }
+    ];
+
+    let companies = JSON.parse(localStorage.getItem('sumon_companies')) || DEFAULT_COMPANIES;
+    let records = JSON.parse(localStorage.getItem('sumon_cloud_cache')) || [];
+    let currentUser = null;
+
+    function toDMY(iso) {
+        if (!iso) return '';
+        if (iso.includes('/')) return iso;
+        const p = String(iso).slice(0, 10).split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+
+    function toISO(dmy) {
+        if (!dmy) return '';
+        if (dmy.includes('-')) return dmy;
+        const p = dmy.trim().split('/');
+        return p.length === 3 ? `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}` : dmy;
+    }
+
+    document.addEventListener('click', function(e) {
+        const box = e.target.closest('.date-box');
+        if (box) {
+            const picker = box.querySelector('input[type="date"]');
+            if (picker && picker.showPicker) {
+                try { picker.showPicker(); } catch (err) { picker.focus(); picker.click(); }
+            }
+        }
+    });
+
+    function syncDateInput(pickerId, textId) {
+        const val = document.getElementById(pickerId).value;
+        if (val) document.getElementById(textId).value = toDMY(val);
+    }
+
+    function clearDateFilter() {
+        document.getElementById('filterDatePicker').value = '';
+        document.getElementById('filterDateText').value = '';
+        renderTable();
+    }
+
+    const todayISO = new Date().toLocaleDateString('en-CA');
+    const todayDMY = toDMY(todayISO);
+
+    [
+        ['delDatePicker', 'delDate'], ['payDatePicker', 'payDate'],
+        ['nocFromPicker', 'nocFromDate'], ['nocToPicker', 'nocToDate'],
+        ['poDatePicker', 'poDateSelect'], ['trDatePicker', 'trDateSelect'],
+        ['repFromPicker', 'repFromDate'], ['repToPicker', 'repToDate']
+    ].forEach(([pk, tx]) => {
+        document.getElementById(pk).value = todayISO;
+        document.getElementById(tx).value = todayDMY;
+    });
+    document.getElementById('nocLetterDate').value = todayDMY + 'ইং';
+
+    function refreshCompanyDropdowns() {
+        const loginSel = document.getElementById('loginUserSelect');
+        loginSel.innerHTML = `<option value="">-- ইউজার সিলেক্ট করুন --</option><option value="ADMIN">👑 মালিক / অ্যাডমিন (সব কোম্পানি)</option>`;
+        companies.forEach(c => { loginSel.innerHTML += `<option value="${c.name}">🏢 ${c.name} অফিসার</option>`; });
+
+        const globalSel = document.getElementById('activeCompanySelect');
+        const prev = globalSel.value;
+        globalSel.innerHTML = `<option value="ALL">🌐 সব কোম্পানি (All Companies)</option>`;
+        companies.forEach(c => {
+            const shortType = c.type.includes('সিমেন্ট') ? 'সিমেন্ট' : 'রড';
+            globalSel.innerHTML += `<option value="${c.name}">${c.name} (${shortType})</option>`;
+        });
+        if (prev && (prev === "ALL" || companies.some(c => c.name === prev))) globalSel.value = prev;
+        renderCompanyManagerList();
+    }
+    refreshCompanyDropdowns();
+
+    function handleLogin() {
+        const user = document.getElementById('loginUserSelect').value;
+        const pass = document.getElementById('loginPassword').value;
+        if (!user) return alert("ইউজার সিলেক্ট করুন!");
+
+        if (user === "ADMIN") {
+            if (pass !== ADMIN_PASSWORD) return alert("ভুল পাসওয়ার্ড!");
+        } else {
+            const compObj = companies.find(c => c.name === user);
+            if (!compObj || compObj.pass !== pass) return alert("ভুল পাসওয়ার্ড!");
+        }
+
+        currentUser = user;
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appSection').style.display = 'block';
+        document.getElementById('loggedUserBadge').innerText = user === "ADMIN" ? "👑 অ্যাডমিন" : `🏢 ${user}`;
+
+        const globalSel = document.getElementById('activeCompanySelect');
+        if (currentUser !== "ADMIN") {
+            globalSel.value = currentUser;
+            globalSel.disabled = true;
+            document.getElementById('btnManageComp').style.display = 'none';
+        } else {
+            globalSel.value = "ALL";
+            globalSel.disabled = false;
+            document.getElementById('btnManageComp').style.display = 'inline-block';
+        }
+
+        applySavedSignature();
+        onGlobalCompanySwitch();
+        syncFromGoogleDrive(false);
+    }
+
+    function logout() {
+        currentUser = null;
+        document.getElementById('appSection').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'block';
+    }
+    function toggleCompanyManager() {
+        const p = document.getElementById('companyManagerPanel');
+        p.style.display = p.style.display === 'block' ? 'none' : 'block';
+        renderCompanyManagerList();
+    }
+
+    async function syncCompanyToCloud(action, company, oldName = "") {
+        const statusEl = document.getElementById('syncStatus');
+        if (!GOOGLE_SCRIPT_URL.startsWith("http")) return;
+        statusEl.innerText = "⏳ কোম্পানি সেভ হচ্ছে...";
+        try {
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                body: JSON.stringify({ entity: "COMPANY", action, company, oldName })
+            });
+            updateSyncTimeBadge("✅ অটো সিঙ্ক");
+        } catch (e) {
+            statusEl.innerText = "📴 অফলাইনে সেভ হয়েছে";
+        }
+    }
+
+    async function addNewCompany() {
+        const name = document.getElementById('newCompName').value.trim();
+        const type = document.getElementById('newCompType').value;
+        const pass = document.getElementById('newCompPass').value.trim();
+        if (!name || !pass) return alert("কোম্পানির নাম ও পাসওয়ার্ড লিখুন!");
+        if (companies.some(c => c.name.toLowerCase() === name.toLowerCase())) return alert("এই কোম্পানি আগেই যুক্ত আছে!");
+
+        const newComp = { name, type, pass };
+        companies.push(newComp);
+        localStorage.setItem('sumon_companies', JSON.stringify(companies));
+        document.getElementById('newCompName').value = '';
+        document.getElementById('newCompPass').value = '';
+        refreshCompanyDropdowns();
+        await syncCompanyToCloud("ADD", newComp);
+        alert("নতুন কোম্পানি Google Drive-এ সেভ হয়েছে!");
+    }
+
+    async function editCompanyItem(index) {
+        const comp = companies[index];
+        const newName = prompt("কোম্পানির নতুন নাম লিখুন:", comp.name);
+        if (!newName || !newName.trim()) return;
+        const newPass = prompt("অফিসার পাসওয়ার্ড:", comp.pass);
+        if (!newPass || !newPass.trim()) return;
+
+        const oldName = comp.name;
+        comp.name = newName.trim();
+        comp.pass = newPass.trim();
+
+        records.forEach(r => { if (r.company === oldName) r.company = comp.name; });
+        localStorage.setItem('sumon_companies', JSON.stringify(companies));
+        localStorage.setItem('sumon_cloud_cache', JSON.stringify(records));
+        refreshCompanyDropdowns();
+        onGlobalCompanySwitch();
+        await syncCompanyToCloud("UPDATE", comp, oldName);
+        alert("কোম্পানির তথ্য Google Drive-এ আপডেট হয়েছে!");
+    }
+
+    async function deleteCompanyItem(index) {
+        const comp = companies[index];
+        const hasEntries = records.some(r => r.company.toLowerCase() === comp.name.toLowerCase());
+        if (hasEntries) {
+            return alert(`❌ "${comp.name}" কোম্পানিতে ডাটা এন্ট্রি আছে! এটি ডিলিট করা যাবে না, তবে এডিট করতে পারবেন।`);
+        }
+        if (!confirm(`আপনি কি "${comp.name}" কোম্পানিটি মুছে ফেলতে চান?`)) return;
+        companies.splice(index, 1);
+        localStorage.setItem('sumon_companies', JSON.stringify(companies));
+        refreshCompanyDropdowns();
+        await syncCompanyToCloud("DELETE", comp);
+    }
+
+    function renderCompanyManagerList() {
+        const tbody = document.getElementById('companyListBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        companies.forEach((c, idx) => {
+            const hasEntries = records.some(r => r.company.toLowerCase() === c.name.toLowerCase());
+            const delBtn = hasEntries
+                ? `<span style="color:#64748b; font-size:11px;">🔒 ডাটা আছে (ডিলিট বন্ধ)</span>`
+                : `<button type="button" class="btn-del" onclick="deleteCompanyItem(${idx})">ডিলিট</button>`;
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.type}</td>
+                    <td>${c.pass}</td>
+                    <td><button type="button" class="btn-edit" onclick="editCompanyItem(${idx})">এডিট</button> ${delBtn}</td>
+                </tr>`;
+        });
+    }
+
+    function updateSyncTimeBadge(prefix) {
+        const statusEl = document.getElementById('syncStatus');
+        const nowTime = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        statusEl.innerText = `${prefix}: ${nowTime}`;
+        statusEl.style.background = "#dcfce7";
+        statusEl.style.color = "#166534";
+    }
+
+    async function syncFromGoogleDrive(showAlert) {
+        const statusEl = document.getElementById('syncStatus');
+        if (!GOOGLE_SCRIPT_URL.startsWith("http")) return;
+        statusEl.innerText = "⏳ অটো সিঙ্ক হচ্ছে...";
+        statusEl.style.background = "#fef08a";
+        statusEl.style.color = "#854d0e";
+
+        try {
+            const res = await fetch(GOOGLE_SCRIPT_URL);
+            const payload = await res.json();
+            const rawRecords = Array.isArray(payload) ? payload : (payload.records || []);
+
+            records = rawRecords.map(r => ({
+                ...r, id: Number(r.id), qty: Number(r.qty), rate: Number(r.rate),
+                amount: Number(r.amount), truckRent: Number(r.truckRent || 0),
+                date: new Date(r.date).toLocaleDateString('en-CA')
+            }));
+            localStorage.setItem('sumon_cloud_cache', JSON.stringify(records));
+
+            if (payload.companies && payload.companies.length > 0) {
+                companies = payload.companies;
+                localStorage.setItem('sumon_companies', JSON.stringify(companies));
+                refreshCompanyDropdowns();
+            }
+
+            renderCompanyManagerList();
+            onGlobalCompanySwitch();
+            updateSyncTimeBadge("✅ অটো সিঙ্ক");
+            if (showAlert) alert("Google Drive থেকে সর্বশেষ ডাটা আপডেট হয়েছে!");
+        } catch (err) {
+            statusEl.innerText = "📴 অফলাইন মোড";
+            statusEl.style.background = "#fee2e2";
+            statusEl.style.color = "#991b1b";
+        }
+    }
+
+    setInterval(() => {
+        if (currentUser) syncFromGoogleDrive(false);
+    }, 60000);
+    function getCompanyType(compName) {
+        const found = companies.find(c => c.name.toLowerCase() === compName.toLowerCase());
+        if (found) return found.type;
+        return compName.toLowerCase().includes('cement') ? "সিমেন্ট (Cement)" : "রড (Rod)";
+    }
+
+    function applyLastRate() {
+        const comp = document.getElementById('activeCompanySelect').value;
+        if (comp === "ALL" || document.getElementById('delEditId').value) return;
+
+        const isCement = getCompanyType(comp).includes('সিমেন্ট');
+        const src = isCement ? document.getElementById('delSourceType').value : 'কোম্পানি';
+        const rateKey = `${comp}_${src}`;
+
+        const savedRates = JSON.parse(localStorage.getItem('sumon_last_rates')) || {};
+        if (savedRates[rateKey]) {
+            document.getElementById('delRate').value = savedRates[rateKey];
+            calcTotal();
+            return;
+        }
+
+        const matched = records.filter(r =>
+            r.type === 'DELIVERY' &&
+            r.company.toLowerCase() === comp.toLowerCase() &&
+            (r.sourceType || 'কোম্পানি') === src &&
+            r.rate > 0
+        );
+        if (matched.length > 0) {
+            matched.sort((a, b) => b.id - a.id);
+            document.getElementById('delRate').value = matched[0].rate;
+            calcTotal();
+        } else {
+            document.getElementById('delRate').value = '';
+            calcTotal();
+        }
+    }
+
+    function onGlobalCompanySwitch() {
+        const comp = document.getElementById('activeCompanySelect').value;
+        const isAll = (comp === "ALL");
+
+        document.getElementById('allCompaniesOverview').style.display = isAll ? 'block' : 'none';
+        document.getElementById('singleCompanyWorkspace').style.display = isAll ? 'none' : 'block';
+
+        if (isAll) {
+            renderAllCompaniesOverview();
+            return;
+        }
+
+        const cType = getCompanyType(comp);
+        const isCement = cType.includes('সিমেন্ট');
+
+        document.querySelectorAll('.active-comp-name').forEach(el => el.innerText = comp);
+        document.getElementById('qtyLabel').innerText = isCement ? 'মোট পরিমাণ (ব্যাগ) *' : 'মোট পরিমাণ (টন) *';
+        document.getElementById('rateLabel').innerText = isCement ? 'দর / রেট (প্রতি ব্যাগ) *' : 'দর / রেট (প্রতি টন) *';
+        document.getElementById('sourceTypeGroup').style.display = isCement ? 'flex' : 'none';
+        document.getElementById('rodLoadSection').style.display = isCement ? 'none' : 'grid';
+
+        if (isCement) {
+            document.getElementById('cementTruckToggleBar').style.display = 'block';
+            document.getElementById('truckFieldsWrapper').style.display = 'none';
+        } else {
+            document.getElementById('cementTruckToggleBar').style.display = 'none';
+            document.getElementById('truckFieldsWrapper').style.display = 'grid';
+        }
+
+        applyLastRate();
+        renderTable();
+        renderCompanyReport();
+        generateDocs();
+    }
+
+    function toggleCementTruckInfo() {
+        const w = document.getElementById('truckFieldsWrapper');
+        w.style.display = w.style.display === 'none' ? 'grid' : 'none';
+    }
+
+    function renderAllCompaniesOverview() {
+        const tbody = document.getElementById('allCompOverviewBody');
+        tbody.innerHTML = '';
+        let grandPay = 0, grandDel = 0;
+
+        companies.forEach(c => {
+            let cPay = 0, cDel = 0, cQty = 0;
+            records.forEach(r => {
+                if (r.company.toLowerCase() === c.name.toLowerCase()) {
+                    if (r.type === 'PAYMENT') cPay += r.amount;
+                    else { cDel += r.amount; cQty += r.qty; }
+                }
+            });
+            grandPay += cPay;
+            grandDel += cDel;
+            const bal = cPay - cDel;
+            const isCem = c.type.includes('সিমেন্ট');
+            const qtyStr = isCem ? `${cQty} ব্যাগ` : `${cQty.toFixed(3)} টন`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.type}</td>
+                    <td style="color:#16a34a; font-weight:bold;">৳ ${cPay.toLocaleString()}</td>
+                    <td style="color:#c2410c; font-weight:bold;">৳ ${cDel.toLocaleString()}</td>
+                    <td style="color:${bal>=0?'#16a34a':'#dc2626'}; font-weight:bold;">৳ ${bal.toLocaleString()}</td>
+                    <td><strong>${qtyStr}</strong></td>
+                </tr>`;
+        });
+
+        document.getElementById('totalPayment').innerText = '৳ ' + grandPay.toLocaleString();
+        document.getElementById('totalDelivery').innerText = '৳ ' + grandDel.toLocaleString();
+        const grandBal = grandPay - grandDel;
+        const balEl = document.getElementById('inHandBalance');
+        balEl.innerText = '৳ ' + grandBal.toLocaleString();
+        balEl.style.color = grandBal >= 0 ? '#16a34a' : '#dc2626';
+    }
+    async function pushToCloud(action, record) {
+        if ((action === "ADD" || action === "UPDATE") && record.type === "DELIVERY" && record.rate > 0) {
+            const savedRates = JSON.parse(localStorage.getItem('sumon_last_rates')) || {};
+            const src = record.sourceType || 'কোম্পানি';
+            savedRates[`${record.company}_${src}`] = record.rate;
+            localStorage.setItem('sumon_last_rates', JSON.stringify(savedRates));
+        }
+
+        if (action === "ADD") records.push(record);
+        else if (action === "UPDATE") {
+            const idx = records.findIndex(x => x.id === record.id);
+            if (idx > -1) records[idx] = record;
+        } else if (action === "DELETE") {
+            records = records.filter(x => x.id !== record.id);
+        }
+        localStorage.setItem('sumon_cloud_cache', JSON.stringify(records));
+        renderCompanyManagerList();
+        onGlobalCompanySwitch();
+
+        const statusEl = document.getElementById('syncStatus');
+        if (!GOOGLE_SCRIPT_URL.startsWith("http")) return;
+        statusEl.innerText = "⏳ সেভ হচ্ছে...";
+        statusEl.style.background = "#fef08a";
+        statusEl.style.color = "#854d0e";
+
+        try {
+            await fetch(GOOGLE_SCRIPT_URL, { method: "POST", body: JSON.stringify({ action, record }) });
+            updateSyncTimeBadge("✅ অটো সিঙ্ক");
+        } catch (e) {
+            statusEl.innerText = "📴 অফলাইনে সেভ হয়েছে";
+            statusEl.style.background = "#fee2e2";
+            statusEl.style.color = "#991b1b";
+        }
+    }
+
+    function calcLoads() {
+        let l1 = 0, l2 = 0, l3 = 0;
+        document.querySelectorAll('.l1-sz').forEach(inp => l1 += parseFloat(inp.value) || 0);
+        document.querySelectorAll('.l2-sz').forEach(inp => l2 += parseFloat(inp.value) || 0);
+        document.querySelectorAll('.l3-sz').forEach(inp => l3 += parseFloat(inp.value) || 0);
+
+        document.getElementById('load1Total').innerText = `${l1} KG`;
+        document.getElementById('load2Total').innerText = `${l2} KG`;
+        document.getElementById('load3Total').innerText = `${l3} KG`;
+
+        const totalKg = l1 + l2 + l3;
+        const comp = document.getElementById('activeCompanySelect').value;
+        if (totalKg > 0 && !getCompanyType(comp).includes('সিমেন্ট')) {
+            document.getElementById('delQty').value = (totalKg / 1000).toFixed(3);
+            calcTotal();
+        }
+    }
+
+    function calcTotal() {
+        const qty = parseFloat(document.getElementById('delQty').value) || 0;
+        const rate = parseFloat(document.getElementById('delRate').value) || 0;
+        document.getElementById('delTotalAmount').value = (qty * rate).toFixed(2);
+    }
+
+    function getLoadsObject() {
+        const readBox = (cls) => {
+            let obj = {};
+            document.querySelectorAll(cls).forEach(inp => {
+                const v = parseFloat(inp.value);
+                if (!isNaN(v) && v > 0) {
+                    obj[inp.getAttribute('data-sz')] = v;
+                }
+            });
+            return obj;
+        };
+        return {
+            load1: readBox('.l1-sz'),
+            load2: readBox('.l2-sz'),
+            load3: readBox('.l3-sz')
+        };
+    }
+
+    document.getElementById('deliveryForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const comp = document.getElementById('activeCompanySelect').value;
+        const editId = document.getElementById('delEditId').value;
+        const cType = getCompanyType(comp);
+        const isCement = cType.includes('সিমেন্ট');
+        const loadsObj = getLoadsObject();
+
+        const entry = {
+            id: editId ? Number(editId) : Date.now(),
+            type: 'DELIVERY',
+            date: toISO(document.getElementById('delDate').value),
+            company: comp,
+            product: cType,
+            sourceType: isCement ? document.getElementById('delSourceType').value : 'কোম্পানি',
+            noc: document.getElementById('delNoc').value.trim(),
+            status: 'Complete',
+            qty: parseFloat(document.getElementById('delQty').value),
+            rate: parseFloat(document.getElementById('delRate').value),
+            amount: parseFloat(document.getElementById('delTotalAmount').value),
+            truck: document.getElementById('truckNo').value.trim(),
+            truckRent: parseFloat(document.getElementById('truckRent').value) || 0,
+            driver: document.getElementById('driverInfo').value.trim(),
+            driverPhone: document.getElementById('driverPhone').value.trim(),
+            site: document.getElementById('delSite').value.trim(),
+            loadsData: JSON.stringify(loadsObj)
+        };
+        resetDelForm();
+        await pushToCloud(editId ? "UPDATE" : "ADD", entry);
+        alert('তথ্য সেভ হয়েছে!');
+    });
+
+    document.getElementById('paymentForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const comp = document.getElementById('activeCompanySelect').value;
+        const editId = document.getElementById('payEditId').value;
+        const entry = {
+            id: editId ? Number(editId) : Date.now(),
+            type: 'PAYMENT',
+            date: toISO(document.getElementById('payDate').value),
+            company: comp,
+            customer: document.getElementById('payCustomer').value.trim(),
+            bank: document.getElementById('payBank').value.trim(),
+            branch: document.getElementById('payBranch').value.trim(),
+            account: document.getElementById('payAccount').value.trim(),
+            method: document.getElementById('payMethod').value.trim(),
+            amount: parseFloat(document.getElementById('payAmount').value),
+            note: document.getElementById('payNote').value.trim()
+        };
+        resetPayForm();
+        await pushToCloud(editId ? "UPDATE" : "ADD", entry);
+        alert('পেমেন্ট সেভ হয়েছে!');
+    });
+
+    function renderCompanyReport() {
+        const tbody = document.getElementById('companyReportBody');
+        const fromISO = toISO(document.getElementById('repFromDate').value);
+        const toISODate = toISO(document.getElementById('repToDate').value);
+        const comp = document.getElementById('activeCompanySelect').value;
+        if (comp === "ALL") return;
+
+        let pay = 0, del = 0, qty = 0;
+        records.forEach(r => {
+            if (r.company.toLowerCase() !== comp.toLowerCase()) return;
+            if (fromISO && r.date < fromISO) return;
+            if (toISODate && r.date > toISODate) return;
+            if (r.type === 'PAYMENT') pay += r.amount;
+            else { del += r.amount; qty += r.qty; }
+        });
+
+        const bal = pay - del;
+        const isCem = getCompanyType(comp).includes('সিমেন্ট');
+        const qtyStr = isCem ? `${qty} ব্যাগ` : `${qty.toFixed(3)} টন`;
+        tbody.innerHTML = `
+            <tr>
+                <td><strong>${comp}</strong></td>
+                <td style="color:green; font-weight:bold;">৳ ${pay.toLocaleString()}</td>
+                <td style="color:#c2410c; font-weight:bold;">৳ ${del.toLocaleString()}</td>
+                <td style="color:${bal>=0?'#16a34a':'#dc2626'}; font-weight:bold;">৳ ${bal.toLocaleString()}</td>
+                <td><strong>${qtyStr}</strong></td>
+            </tr>`;
+    }
+        function buildLoadRows(sizeObj, minRows) {
+        let html = '', sum = 0, count = 0;
+        const order = ["08 mm", "10 mm", "12 mm", "16 mm", "20 mm", "25 mm", "General"];
+        order.forEach(sz => {
+            if (sizeObj && sizeObj[sz] > 0) {
+                const label = sz === "General" ? "-" : sz;
+                html += `<tr><td>${label}</td><td>${sizeObj[sz]} kg</td></tr>`;
+                sum += sizeObj[sz]; count++;
+            }
+        });
+        while (count < minRows) { html += `<tr><td>&nbsp;</td><td></td></tr>`; count++; }
+        html += `<tr><th>Total =</th><th>${sum ? sum + ' kg' : ''}</th></tr>`;
+        return html;
+    }
+
+    function splitDeliveriesBy14000Kg(delList) {
+        let pages = [];
+        let currentPage = { l1: {}, l2: {}, l3: {}, totalKg: 0, rate: 0, noc: '', truck: '', driver: '', phone: '' };
+
+        const addSizeToChunk = (chunk, loadKey, sz, kg) => {
+            chunk[loadKey][sz] = (chunk[loadKey][sz] || 0) + kg;
+            chunk.totalKg += kg;
+        };
+
+        delList.forEach(d => {
+            if (d.rate) currentPage.rate = d.rate;
+            if (d.noc) currentPage.noc = d.noc;
+            if (d.truck) currentPage.truck = d.truck;
+            if (d.driver) currentPage.driver = d.driver;
+            if (d.driverPhone) currentPage.phone = d.driverPhone;
+
+            let ld = { load1: {}, load2: {}, load3: {} };
+            if (d.loadsData) {
+                try { ld = typeof d.loadsData === 'string' ? JSON.parse(d.loadsData) : d.loadsData; } catch (e) {}
+            }
+
+            const hasLoadItems = ['load1', 'load2', 'load3'].some(k => ld[k] && Object.keys(ld[k]).length > 0);
+
+            if (!hasLoadItems) {
+                let remKg = Math.round((Number(d.qty) || 0) * 1000);
+                while (remKg > 0) {
+                    if (currentPage.totalKg >= 14000) {
+                        pages.push(currentPage);
+                        currentPage = { l1: {}, l2: {}, l3: {}, totalKg: 0, rate: d.rate, noc: d.noc, truck: d.truck, driver: d.driver, phone: d.driverPhone };
+                    }
+                    const space = 14000 - currentPage.totalKg;
+                    const take = Math.min(remKg, space);
+                    addSizeToChunk(currentPage, 'l1', 'General', take);
+                    remKg -= take;
+                }
+                return;
+            }
+
+            [['load1', 'l1'], ['load2', 'l2'], ['load3', 'l3']].forEach(([srcKey, dstKey]) => {
+                const szMap = ld[srcKey] || {};
+                Object.keys(szMap).forEach(sz => {
+                    let remKg = Number(szMap[sz]) || 0;
+                    while (remKg > 0) {
+                        if (currentPage.totalKg >= 14000) {
+                            pages.push(currentPage);
+                            currentPage = { l1: {}, l2: {}, l3: {}, totalKg: 0, rate: d.rate, noc: d.noc, truck: d.truck, driver: d.driver, phone: d.driverPhone };
+                        }
+                        const space = 14000 - currentPage.totalKg;
+                        const take = Math.min(remKg, space);
+                        addSizeToChunk(currentPage, dstKey, sz, take);
+                        remKg -= take;
+                    }
+                });
+            });
+        });
+
+        if (currentPage.totalKg > 0 || pages.length === 0) pages.push(currentPage);
+        return pages;
+    }
+
+
+    function generateDocs() {
+        const comp = document.getElementById('activeCompanySelect').value;
+        if (comp === "ALL") return;
+        const isCem = getCompanyType(comp).includes('সিমেন্ট');
+        const sig = localStorage.getItem('sumon_dealer_sig') || '';
+        const sigImgHtml = sig ? `<img src="${sig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;">` : `<div style="height:35px;"></div>`;
+
+        const nFrom = toISO(document.getElementById('nocFromDate').value);
+        const nTo = toISO(document.getElementById('nocToDate').value);
+        document.getElementById('outNocDate').innerText = document.getElementById('nocLetterDate').value;
+        document.querySelectorAll('.cShort').forEach(el => el.innerText = isCem ? comp : 'কেএসআরএম');
+        document.querySelectorAll('.cCode').forEach(el => el.innerText = isCem ? `${comp} সিমেন্ট` : 'KSRM রড');
+        document.querySelectorAll('.cFull').forEach(el => el.innerText = isCem ? comp : 'কেএসআরএম স্টিল প্ল্যান্ট লিমিটেড');
+
+        const nocPays = records.filter(r => r.type === 'PAYMENT' && r.company.toLowerCase() === comp.toLowerCase() && (!nFrom || r.date >= nFrom) && (!nTo || r.date <= nTo));
+        const nocBody = document.getElementById('nocAutoTableBody');
+        nocBody.innerHTML = nocPays.length ? '' : `<tr><td colspan="7">এই তারিখে ${comp}-এর কোনো পেমেন্ট নেই</td></tr>`;
+        nocPays.forEach(p => {
+            nocBody.innerHTML += `<tr><td>${p.customer||''}</td><td>${p.bank||''}</td><td>${p.branch||''}</td><td>${p.account||''}</td><td>${p.method||''}</td><td>${p.amount.toLocaleString('en-IN')}</td><td>${toDMY(p.date)}</td></tr>`;
+        });
+
+        const poDateDMY = document.getElementById('poDateSelect').value;
+        const poDateISO = toISO(poDateDMY);
+        const poRef = document.getElementById('poRefNo').value;
+        const poDels = records.filter(r => r.type === 'DELIVERY' && r.company.toLowerCase() === comp.toLowerCase() && r.date === poDateISO);
+        const poPays = records.filter(r => r.type === 'PAYMENT' && r.company.toLowerCase() === comp.toLowerCase() && r.date === poDateISO);
+
+        let payHtml = '', totalPoPay = 0;
+        poPays.forEach(p => { payHtml += `${p.method}=${p.amount.toLocaleString('en-IN')} ${p.bank}, ${p.branch}<br>`; totalPoPay += p.amount; });
+
+        const poPages = splitDeliveriesBy14000Kg(poDels);
+        const poContainer = document.getElementById('poPagesContainer');
+        poContainer.innerHTML = '';
+
+        poPages.forEach((pg, idx) => {
+            const pageBreakStyle = idx > 0 ? 'page-break-before: always; margin-top: 25px;' : '';
+            const pageBadge = poPages.length > 1 ? `<div style="text-align:right; font-size:12px; color:#dc2626; font-weight:bold;">পৃষ্ঠা ${idx + 1} / ${poPages.length} (সর্বোচ্চ ১৪,০০০ কেজি/পেজ)</div>` : '';
+            poContainer.innerHTML += `
+                <div class="a4-page" style="${pageBreakStyle}">
+                    ${pageBadge}
+                    <div class="pad-header">
+                        <div class="pad-bismillah">বিসমিল্লাহির রাহমানির রাহিম</div>
+                        <div class="pad-title">মেসার্স সুমন এন্টারপ্রাইজ</div>
+                        <div class="pad-prop">প্রোঃ মোঃ মেহেমুদ হাসান (সুমন)</div>
+                        <div class="pad-dealer">এক্সক্লুসিভ ডিলার- ক্রাউন সিমেন্ট এন্ড জিপিএইচ ইস্পাত</div>
+                        <div class="pad-address">আরসিসি আই স্কুল এন্ড কলেজ সংলগ্ন, পূর্ব শালবন, রংপুর। মোবাইল- ০১৭১৩-২১৯৬৩৫</div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-weight:bold;">
+                        <span>সূত্রঃ ${poRef}</span><span>তারিখঃ ${poDateDMY}</span>
+                    </div>
+                    <div style="font-weight:bold; margin-bottom:10px;">Date: ${poDateDMY}</div>
+                    <div style="font-weight:bold; text-decoration:underline; margin-bottom:10px;">Purchase Order From North Bengal, Rangpur.</div>
+                    <div style="font-weight:bold; margin-bottom:12px;">Customer Name: M/S Sumon Enterprise<br>ERP: 77812</div>
+                    <div style="font-weight:bold;">Size: 500-DWR (1st, 2nd & 3rd Load)</div>
+                    <div class="three-boxes">
+                        <table><thead><tr><th colspan="2">1st Load</th></tr><tr><th>(M.M)</th><th>(K.G)</th></tr></thead><tbody>${buildLoadRows(pg.l1, 5)}</tbody></table>
+                        <table><thead><tr><th colspan="2">2nd Load</th></tr><tr><th>(M.M)</th><th>(K.G)</th></tr></thead><tbody>${buildLoadRows(pg.l2, 5)}</tbody></table>
+                        <table><thead><tr><th colspan="2">3rd Load</th></tr><tr><th>(M.M)</th><th>(K.G)</th></tr></thead><tbody>${buildLoadRows(pg.l3, 5)}</tbody></table>
+                    </div>
+                    <div style="margin-top:15px;">
+                        <strong>Payment Method:</strong>
+                        <div style="margin:5px 0 12px 0; line-height:1.6;">${payHtml || 'কোনো পেমেন্ট এন্ট্রি নেই'}</div>
+                        <div style="font-weight:bold; margin-bottom:8px;">Total Payment- ${totalPoPay.toLocaleString('en-IN')}/-</div>
+                        <div style="font-weight:bold;">Rate- ${(pg.rate ? pg.rate.toLocaleString('en-IN') : '87,200')}/-</div>
+                    </div>
+                    <div style="margin-top:25px; font-weight:bold;">As per ${comp}.</div>
+                    <div style="display:flex; justify-content:space-between; margin-top:45px;">
+                        <div><div style="height:35px;"></div><div style="border-top:1px dotted #000; padding-top:4px; font-weight:bold;">Md. Zaminul Islam</div><div>Rangpur- 2<br>KG- 8624</div></div>
+                        <div style="text-align:center;">
+                            ${sigImgHtml}
+                            <div style="color:#7e22ce; font-size:12px; font-weight:bold;">মেসার্স সুমন এন্টারপ্রাইজ</div>
+                            <div style="border-top:1px dotted #000; padding-top:4px; font-weight:bold;">মোঃ মেহেমদ হাসান</div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+        const trDateDMY = document.getElementById('trDateSelect').value;
+        const trDateISO = toISO(trDateDMY);
+        const trDels = records.filter(r => r.type === 'DELIVERY' && r.company.toLowerCase() === comp.toLowerCase() && r.date === trDateISO);
+        const trPages = splitDeliveriesBy14000Kg(trDels);
+        const trContainer = document.getElementById('truckPagesContainer');
+        trContainer.innerHTML = '';
+
+        trPages.forEach((pg, idx) => {
+            const pageBreakStyle = idx > 0 ? 'page-break-before: always; margin-top: 25px;' : '';
+            const pageBadge = trPages.length > 1 ? `<div style="text-align:right; font-size:12px; color:#dc2626; font-weight:bold;">ট্রাক চালান পৃষ্ঠা ${idx + 1} / ${trPages.length} (সর্বোচ্চ ১৪,০০০ কেজি/ট্রাক)</div>` : '';
+            trContainer.innerHTML += `
+                <div class="a4-page" style="${pageBreakStyle}">
+                    ${pageBadge}
+                    <div class="pad-header">
+                        <div class="pad-bismillah">বিসমিল্লাহির রাহমানির রাহিম</div>
+                        <div class="pad-title">মেসার্স সুমন এন্টারপ্রাইজ</div>
+                        <div class="pad-prop">প্রোঃ মোঃ মেহেমুদ হাসান (সুমন)</div>
+                        <div class="pad-dealer">এক্সক্লুসিভ ডিলার- ক্রাউন সিমেন্ট এন্ড জিপিএইচ ইস্পাত</div>
+                        <div class="pad-address">আরসিসি আই স্কুল এন্ড কলেজ সংলগ্ন, পূর্ব শালবন, রংপুর। মোবাইল- ০১৭১৩-২১৯৬৩৫</div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <div>বরাবর,<br>ডেলিভারি ইনচার্জ<br>${comp} ওয়্যারহাউজ</div>
+                        <div>তারিখঃ ${trDateDMY}</div>
+                    </div>
+                    <div style="font-weight:bold; text-decoration:underline; margin-bottom:10px;">বিষয়ঃ পণ্য সরবরাহ প্রসঙ্গে।</div>
+                    <div style="margin-bottom:10px;">
+                        জনাব,<br>অনুগ্রহ পূর্বক <strong>${trDateDMY}</strong> ইং তারিখের O.D নং <strong>${pg.noc || '..........'}</strong> অনুসারে মেসার্স সুমন এন্টারপ্রাইজ এর পণ্য সমূহ নিম্ন বর্ণীত ট্রাকে সরবরাহ করার জন্য অনুরোধ করা হইল।
+                    </div>
+                    <div style="font-weight:bold; text-decoration:underline; margin-bottom:5px;">ট্রাকের তথ্যঃ</div>
+                    <div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:6px;">
+                        <span>ট্রাক নং:- ${pg.truck || ''}</span>
+                        <span>ড্রাইভারের নাম:- ${pg.driver || ''}</span>
+                        <span>ফোন নং:- ${pg.phone || ''}</span>
+                    </div>
+                    <table>
+                        <thead><tr><th>কাগজ পত্রের নাম</th><th>আছে/নাই</th><th>মেয়াদের মধ্যে (√/X)</th><th>মেয়াদ উত্তীর্ণ (√/X)</th><th>মন্তব্য</th></tr></thead>
+                        <tbody>
+                            <tr><td style="text-align:left;">ড্রাইভিং লাইসেন্স</td><td></td><td></td><td></td><td></td></tr>
+                            <tr><td style="text-align:left;">রেজিস্ট্রেশন সনদ</td><td></td><td></td><td></td><td></td></tr>
+                            <tr><td style="text-align:left;">ফিটনেস সনদ</td><td></td><td></td><td></td><td></td></tr>
+                            <tr><td style="text-align:left;">ট্যাক্স টোকেন</td><td></td><td></td><td></td><td></td></tr>
+                            <tr><td style="text-align:left;">ইন্সুরেন্স সনদ</td><td></td><td></td><td></td><td></td></tr>
+                        </tbody>
+                    </table>
+                    <div style="display:flex; justify-content:space-between; font-weight:bold; margin:8px 0;">
+                        <span>ডিলারের পক্ষে যোগাযোগকারির নাম:- মোঃ মেহেমুদ হাসান</span>
+                        <span>ফোন নং:- ০১৭১৩-২১৯৬৩৫</span>
+                    </div>
+                    <div style="font-weight:bold; text-decoration:underline;">পণ্যের বিবরণঃ ${comp}</div>
+                    <div class="three-boxes">
+                        <table><thead><tr><th colspan="2">1st Load</th></tr><tr><th>সাইজ (M.M)</th><th>পরিমান (K.G)</th></tr></thead><tbody>${buildLoadRows(pg.l1, 4)}</tbody></table>
+                        <table><thead><tr><th colspan="2">2nd Load</th></tr><tr><th>সাইজ (M.M)</th><th>পরিমান (K.G)</th></tr></thead><tbody>${buildLoadRows(pg.l2, 4)}</tbody></table>
+                        <table><thead><tr><th colspan="2">3rd Load</th></tr><tr><th>সাইজ (M.M)</th><th>পরিমান (K.G)</th></tr></thead><tbody>${buildLoadRows(pg.l3, 4)}</tbody></table>
+                    </div>
+                    <div style="font-size:13px; text-align:justify; margin-top:8px;">
+                        <strong>বি.দ্রঃ</strong> আমি নিম্ন স্বাক্ষরকারী মো: মেহেমুদ হাসান , স্বত্বাধিকারি/ব্যবস্থাপক মেসার্স সুমন এন্টারপ্রাইজ এই মর্মে প্রত্যায়ন করছি যে পণ্য ট্রাকে লোড হবার পর ডেলিভারি পয়েন্টে পৌছা পর্যন্ত এর সকল প্রকার দায় দায়িত্ব আমি নিজে বহন করবো।
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-top:40px;">
+                        <div><div style="height:35px;"></div><div style="border-top:1px dotted #000; padding-top:4px;">(কোম্পানি প্রতিনিধির নাম ও স্বাক্ষর)<br>ফোন নং: 01332523444</div></div>
+                        <div style="text-align:center;">
+                            ${sigImgHtml}
+                            <div style="border-top:1px dotted #000; padding-top:4px;">(স্বত্বাধিকারির স্বাক্ষর ও সিল)<br>ফোন নং: ০১৭১৩-২১৯৬৩৫</div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function openTab(tabId, btn) {
+        document.querySelectorAll('#singleCompanyWorkspace .panel').forEach(p => p.style.display = 'none');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('moreTabsSelect').value = '';
+        document.getElementById(tabId).style.display = 'block';
+        if (btn) btn.classList.add('active');
+        generateDocs();
+    }
+
+    function openDropdownTab(sel) {
+        const tabId = sel.value;
+        if (!tabId) return;
+        document.querySelectorAll('#singleCompanyWorkspace .panel').forEach(p => p.style.display = 'none');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).style.display = 'block';
+        if (tabId === 'reportTab') renderCompanyReport();
+        generateDocs();
+    }
+
+    function printDoc(modeClass) {
+        document.body.className = modeClass;
+        window.print();
+    }
+
+    function loadSignature(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => { localStorage.setItem('sumon_dealer_sig', e.target.result); applySavedSignature(); };
+        reader.readAsDataURL(file);
+    }
+
+    function applySavedSignature() {
+        const sig = localStorage.getItem('sumon_dealer_sig');
+        document.querySelectorAll('.dealer-sig-preview').forEach(img => { img.src = sig || ''; img.style.display = sig ? 'block' : 'none'; });
+        document.querySelectorAll('.sig-spacer').forEach(sp => sp.style.display = sig ? 'none' : 'block');
+    }
+    function editRecord(id) {
+        const r = records.find(item => item.id === id);
+        if (!r) return;
+        document.getElementById('activeCompanySelect').value = r.company;
+        onGlobalCompanySwitch();
+
+        if (r.type === 'DELIVERY') {
+            openTab('deliveryTab', document.getElementById('tabBtnDel'));
+            document.getElementById('delEditId').value = r.id;
+            document.getElementById('delDate').value = toDMY(r.date);
+            document.getElementById('delDatePicker').value = r.date;
+            if (r.sourceType) document.getElementById('delSourceType').value = r.sourceType;
+            document.getElementById('delNoc').value = r.noc || '';
+            document.getElementById('delQty').value = r.qty;
+            document.getElementById('delRate').value = r.rate;
+            document.getElementById('delTotalAmount').value = r.amount;
+            document.getElementById('truckNo').value = r.truck || '';
+            document.getElementById('truckRent').value = r.truckRent || '';
+            document.getElementById('driverInfo').value = r.driver || '';
+            document.getElementById('driverPhone').value = r.driverPhone || '';
+            document.getElementById('delSite').value = r.site || '';
+
+            if (r.truck || r.driver || r.truckRent) document.getElementById('truckFieldsWrapper').style.display = 'grid';
+
+            document.querySelectorAll('.l1-sz, .l2-sz, .l3-sz').forEach(i => i.value = '');
+            if (r.loadsData) {
+                try {
+                    const ld = typeof r.loadsData === 'string' ? JSON.parse(r.loadsData) : r.loadsData;
+                    document.querySelectorAll('.l1-sz').forEach(i => { if (ld.load1 && ld.load1[i.dataset.sz]) i.value = ld.load1[i.dataset.sz]; });
+                    document.querySelectorAll('.l2-sz').forEach(i => { if (ld.load2 && ld.load2[i.dataset.sz]) i.value = ld.load2[i.dataset.sz]; });
+                    document.querySelectorAll('.l3-sz').forEach(i => { if (ld.load3 && ld.load3[i.dataset.sz]) i.value = ld.load3[i.dataset.sz]; });
+                } catch(e){}
+            }
+            calcLoads();
+            document.getElementById('delSubmitBtn').innerText = '🔄 আপডেট করুন';
+            document.getElementById('delCancelBtn').style.display = 'inline-block';
+        } else {
+            openTab('paymentTab', document.getElementById('tabBtnPay'));
+            document.getElementById('payEditId').value = r.id;
+            document.getElementById('payDate').value = toDMY(r.date);
+            document.getElementById('payDatePicker').value = r.date;
+            document.getElementById('payCustomer').value = r.customer || '';
+            document.getElementById('payBank').value = r.bank || '';
+            document.getElementById('payBranch').value = r.branch || '';
+            document.getElementById('payAccount').value = r.account || '';
+            document.getElementById('payMethod').value = r.method || '';
+            document.getElementById('payAmount').value = r.amount;
+            document.getElementById('payNote').value = r.note || '';
+            document.getElementById('paySubmitBtn').innerText = '🔄 আপডেট করুন';
+            document.getElementById('payCancelBtn').style.display = 'inline-block';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetDelForm() {
+        document.getElementById('deliveryForm').reset();
+        document.getElementById('delEditId').value = '';
+        document.getElementById('delDate').value = todayDMY;
+        document.getElementById('delDatePicker').value = todayISO;
+        document.getElementById('delSubmitBtn').innerText = '✅ অর্ডার ও ডেলিভারি সেভ করুন';
+        document.getElementById('delCancelBtn').style.display = 'none';
+        calcLoads();
+        onGlobalCompanySwitch();
+    }
+
+    function resetPayForm() {
+        document.getElementById('paymentForm').reset();
+        document.getElementById('payEditId').value = '';
+        document.getElementById('payDate').value = todayDMY;
+        document.getElementById('payDatePicker').value = todayISO;
+        document.getElementById('paySubmitBtn').innerText = '💰 পেমেন্ট সেভ করুন';
+        document.getElementById('payCancelBtn').style.display = 'none';
+    }
+
+    async function deleteRecord(id) {
+        const pass = prompt("ডিলিট পাসওয়ার্ড দিন:");
+        if (pass !== DELETE_PASSWORD) return alert("❌ ভুল পাসওয়ার্ড!");
+        await pushToCloud("DELETE", { id });
+    }
+
+    function renderTable() {
+        const activeComp = document.getElementById('activeCompanySelect').value;
+        if (activeComp === "ALL") return;
+
+        const tbody = document.getElementById('ledgerBody');
+        const search = document.getElementById('searchBox').value.toLowerCase();
+        const dateFilter = document.getElementById('filterDateText').value.trim();
+        const filterType = document.getElementById('filterType').value;
+        const filterSite = document.getElementById('filterSite').value;
+
+        tbody.innerHTML = '';
+        let totalPay = 0, totalDel = 0;
+        let sitesSet = new Set();
+
+        records.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        records.forEach(r => {
+            if (r.company.toLowerCase() !== activeComp.toLowerCase()) return;
+
+            if (r.site) sitesSet.add(r.site);
+            const dmyStr = toDMY(r.date);
+
+            if (dateFilter && dmyStr !== dateFilter) return;
+            if (filterSite !== 'ALL' && (r.site || '') !== filterSite) return;
+
+            if (r.type === 'PAYMENT') totalPay += r.amount;
+            else totalDel += r.amount;
+
+            if (filterType !== 'ALL' && r.type !== filterType) return;
+            if (search && !`${r.customer||''} ${r.noc||''} ${r.truck||''} ${r.site||''}`.toLowerCase().includes(search)) return;
+
+            const actionBtns = currentUser === "ADMIN"
+                ? `<button class="btn-edit" onclick="editRecord(${r.id})">এডিট</button><button class="btn-del" onclick="deleteRecord(${r.id})">মুছুন</button>`
+                : '🔒';
+
+            const tr = document.createElement('tr');
+            if (r.type === 'PAYMENT') {
+                tr.innerHTML = `<td><strong>${dmyStr}</strong></td><td><span class="badge badge-pay">পেমেন্ট</span> ${r.customer||'-'}</td><td>${r.bank||'-'} (${r.method||'-'})</td><td>-</td><td>-</td><td>-</td><td style="color:green;font-weight:bold;">৳ ${r.amount.toLocaleString()}</td><td>-</td><td class="no-print">${actionBtns}</td>`;
+            } else {
+                const srcTag = r.sourceType ? `<small style="color:#2563eb;">[${r.sourceType}]</small> ` : '';
+                tr.innerHTML = `<td><strong>${dmyStr}</strong></td><td><span class="badge badge-del">ডেলিভারি</span> ${srcTag}${r.noc ? 'O.D: '+r.noc : ''}</td><td>${r.qty} × ৳${r.rate}</td><td><strong>${r.site || '-'}</strong></td><td>${r.truck || '-'}<br><small>${r.driver || ''}</small></td><td>৳ ${(r.truckRent||0).toLocaleString()}</td><td>-</td><td style="color:red;font-weight:bold;">৳ ${r.amount.toLocaleString()}</td><td class="no-print">${actionBtns}</td>`;
+            }
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('totalPayment').innerText = '৳ ' + totalPay.toLocaleString();
+        document.getElementById('totalDelivery').innerText = '৳ ' + totalDel.toLocaleString();
+        const bal = totalPay - totalDel;
+        const balEl = document.getElementById('inHandBalance');
+        balEl.innerText = '৳ ' + bal.toLocaleString();
+        balEl.style.color = bal >= 0 ? '#16a34a' : '#dc2626';
+
+        const siteSel = document.getElementById('filterSite');
+        const curSite = siteSel.value;
+        siteSel.innerHTML = '<option value="ALL">সব ডেলিভারি সাইট</option>';
+        sitesSet.forEach(s => { siteSel.innerHTML += `<option value="${s}" ${s===curSite?'selected':''}>📍 ${s}</option>`; });
+    }
+</script>
+</body>
+</html>
