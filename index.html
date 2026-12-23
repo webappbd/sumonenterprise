@@ -144,11 +144,12 @@
             .btn-logout { padding: 5px 10px; font-size: 11.5px; }
 
             .container { padding: 0 10px; margin: 12px auto; }
-            .company-selector-bar { padding: 12px; gap: 8px; }
-            .company-selector-bar label { font-size: 14px; }
-            .comp-controls { width: 100%; display: flex; gap: 6px; }
-            .company-selector-bar select { flex: 1; min-width: 0; font-size: 13.5px; padding: 8px 10px; }
-            .btn-manage-comp { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+            .company-selector-bar { padding: 10px; gap: 6px; }
+            .company-selector-bar label { font-size: 13.5px; }
+            .comp-controls { width: 100%; display: flex; gap: 6px; align-items: center; }
+            .company-selector-bar select { flex: 1; min-width: 0; font-size: 13px; padding: 7px 8px; }
+            .btn-manage-comp { padding: 7px 9px; font-size: 11.5px; white-space: nowrap; flex-shrink: 0; }
+
 
             /* Compact 3-column Single Line Summary Cards */
             .summary-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
@@ -160,7 +161,7 @@
             /* Clean Tabs & Dropdown Bar */
             .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
             .tab-btn { padding: 9px 8px; font-size: 12.5px; text-align: center; }
-            .tab-dropdown { grid-column: span 2; width: 100%; padding: 9px 12px; font-size: 13px; }
+            .tab-dropdown { grid-column: span 2; width: 100%; max-width: 100%; padding: 8px 10px; font-size: 13px; box-sizing: border-box; }
 
             /* Compact 2-column Form Grid on Mobile */
             .panel { padding: 14px 12px; border-radius: 10px; }
@@ -211,7 +212,7 @@
             <label for="activeCompanySelect">🏢 কোম্পানি সিলেক্ট করুন:</label>
             <div class="comp-controls">
                 <select id="activeCompanySelect" onchange="onGlobalCompanySwitch()"></select>
-                <button type="button" id="btnManageComp" class="btn-manage-comp" onclick="toggleCompanyManager()">⚙️ কোম্পানি যোগ/এডিট</button>
+                <button type="button" id="btnManageComp" class="btn-manage-comp" onclick="toggleCompanyManager()">⚙️কোম্পানি</button>
             </div>
         </div>
 
