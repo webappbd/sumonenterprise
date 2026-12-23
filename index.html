@@ -127,6 +127,56 @@
             body.print-ledger #ledgerSection { display: block !important; box-shadow: none; }
             .a4-page { box-shadow: none; margin: 0; width: 100%; padding: 8mm 12mm; }
         }
+                /* Mobile App Pro Polish */
+        @media (max-width: 600px) {
+            body { padding-bottom: 30px; }
+            header { padding: 12px 14px; }
+            header h1 { font-size: 16.5px !important; }
+            .user-badge, #syncStatus { font-size: 11px; padding: 4px 9px; }
+            .btn-logout { padding: 5px 10px; font-size: 11.5px; }
+
+            .container { padding: 0 10px; margin: 12px auto; }
+            .company-selector-bar { padding: 12px; gap: 8px; }
+            .company-selector-bar label { font-size: 14px; }
+            .comp-controls { width: 100%; display: flex; gap: 6px; }
+            .company-selector-bar select { flex: 1; min-width: 0; font-size: 13.5px; padding: 8px 10px; }
+            .btn-manage-comp { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+
+            /* Compact 2-column Summary Cards on Mobile */
+            .summary-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+            .summary-grid .card:last-child { grid-column: span 2; }
+            .card { padding: 11px 12px; border-radius: 10px; }
+            .card h3 { font-size: 11.5px; margin-bottom: 3px; }
+            .card .amount { font-size: 17px; }
+
+            /* Clean Tabs & Dropdown Bar */
+            .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+            .tab-btn { padding: 9px 8px; font-size: 12.5px; text-align: center; }
+            .tab-dropdown { grid-column: span 2; width: 100%; padding: 9px 12px; font-size: 13px; }
+
+            /* Compact 2-column Form Grid on Mobile */
+            .panel { padding: 14px 12px; border-radius: 10px; }
+            .panel h2 { font-size: 15px; margin-bottom: 10px; }
+            .form-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+            .form-group label { font-size: 11.5px; margin-bottom: 3px; }
+            .form-group input, .form-group select { padding: 8px 9px; font-size: 13px; }
+
+            /* Compact Load Boxes */
+            .loads-wrapper { grid-template-columns: 1fr; gap: 8px; }
+            .load-box { padding: 10px; }
+            .size-mini-grid { gap: 6px; }
+            .size-mini-grid input { padding: 5px; font-size: 12.5px; }
+
+            .btn-submit { width: 100%; padding: 11px; font-size: 14px; }
+            .btn-cancel { width: 100%; margin-left: 0; margin-top: 8px; }
+
+            /* Compact Filter & Table */
+            .filter-bar { gap: 6px; }
+            .filter-bar input, .filter-bar select { font-size: 12px; padding: 7px 8px; flex: 1 1 45%; }
+            .btn-print { width: 100%; margin-left: 0; text-align: center; }
+            table.ledger-table th, table.ledger-table td { padding: 7px 6px; font-size: 11.5px; white-space: nowrap; }
+        }
+
     </style>
 </head>
 <body>
