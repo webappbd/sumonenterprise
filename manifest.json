@@ -2,14 +2,22 @@
   "name": "মেসার্স সুমন এন্টারপ্রাইজ - ডিলার পোর্টাল",
   "short_name": "সুমন এন্টারপ্রাইজ",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#1e3a8a",
   "theme_color": "#1e3a8a",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%231e3a8a'/%3E%3Ctext x='256' y='340' font-size='260' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='%23facc15'%3ESE%3C/text%3E%3C/svg%3E",
+      "src": "https://flaticon.com",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://flaticon.com",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
