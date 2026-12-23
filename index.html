@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>মেসার্স সুমন এন্টারপ্রাইজ - ডিলার পোর্টাল</title>
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="সুমন এন্টারপ্রাইজ">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e3a8a'/><text x='50' y='67' font-size='52' font-weight='bold' text-anchor='middle' fill='%23facc15'>SE</text></svg>">
+
     <style>
         :root {
             --primary: #1e3a8a; --secondary: #2563eb; --success: #16a34a;
@@ -142,12 +150,12 @@
             .company-selector-bar select { flex: 1; min-width: 0; font-size: 13.5px; padding: 8px 10px; }
             .btn-manage-comp { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
 
-            /* Compact 2-column Summary Cards on Mobile */
-            .summary-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-            .summary-grid .card:last-child { grid-column: span 2; }
-            .card { padding: 11px 12px; border-radius: 10px; }
-            .card h3 { font-size: 11.5px; margin-bottom: 3px; }
-            .card .amount { font-size: 17px; }
+            /* Compact 3-column Single Line Summary Cards */
+            .summary-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+            .summary-grid .card:last-child { grid-column: auto; }
+            .card { padding: 8px 6px; border-radius: 8px; text-align: center; border-top-width: 3px; }
+            .card h3 { font-size: 10px; margin-bottom: 3px; white-space: nowrap; }
+            .card .amount { font-size: 12.5px; letter-spacing: -0.3px; }
 
             /* Clean Tabs & Dropdown Bar */
             .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
