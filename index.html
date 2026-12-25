@@ -600,11 +600,16 @@
                 <h2 style="font-size: 17px; margin-bottom: 12px; color: var(--primary);">📊 হিসাবের তালিকা — <span class="active-comp-name"></span></h2>
                 <div class="filter-bar">
                     <input type="text" id="searchBox" onkeyup="renderTable()" placeholder="🔍 গ্রাহক, সাইট, O.D/NOC, ট্রাক...">
-                    <div class="date-box" style="width:155px;">
-                        <input type="text" id="filterDateText" placeholder="📅 তারিখ ফিল্টার" readonly>
-                        <input type="date" id="filterDatePicker" onchange="syncDateInput('filterDatePicker', 'filterDateText'); renderTable();">
+                                        <div class="date-box" style="width:130px;">
+                        <input type="text" id="filterFromText" placeholder="📅 তারিখ থেকে" readonly>
+                        <input type="date" id="filterFromPicker" onchange="syncDateInput('filterFromPicker', 'filterFromText'); renderTable();">
+                    </div>
+                    <div class="date-box" style="width:130px;">
+                        <input type="text" id="filterToText" placeholder="📅 তারিখ পর্যন্ত" readonly>
+                        <input type="date" id="filterToPicker" onchange="syncDateInput('filterToPicker', 'filterToText'); renderTable();">
                     </div>
                     <button type="button" onclick="clearDateFilter()" style="padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; background:white; cursor:pointer; font-size:12px;">সব তারিখ</button>
+
                     <select id="filterSite" onchange="renderTable()"><option value="ALL">সব ডেলিভারি সাইট</option></select>
                        <select id="filterSource" onchange="renderTable()">
                         <option value="ALL">সব উৎস (Factory/Depot)</option>
@@ -679,11 +684,14 @@
         if (val) document.getElementById(textId).value = toDMY(val);
     }
 
-    function clearDateFilter() {
-        document.getElementById('filterDatePicker').value = '';
-        document.getElementById('filterDateText').value = '';
+       function clearDateFilter() {
+        document.getElementById('filterFromPicker').value = '';
+        document.getElementById('filterFromText').value = '';
+        document.getElementById('filterToPicker').value = '';
+        document.getElementById('filterToText').value = '';
         renderTable();
     }
+
 
     const todayISO = new Date().toLocaleDateString('en-CA');
     const todayDMY = toDMY(todayISO);
@@ -1555,7 +1563,9 @@
 
         const tbody = document.getElementById('ledgerBody');
         const search = document.getElementById('searchBox').value.toLowerCase().trim();
-        const dateFilter = document.getElementById('filterDateText').value.trim();
+        const fromFilterISO = toISO(document.getElementById('filterFromText').value.trim());
+        const toFilterISO = toISO(document.getElementById('filterToText').value.trim());
+
         const filterType = document.getElementById('filterType').value;
         const filterSite = document.getElementById('filterSite').value;
         const filterSourceEl = document.getElementById('filterSource');
@@ -1573,7 +1583,9 @@
             if (r.site) sitesSet.add(r.site);
             const dmyStr = toDMY(r.date);
 
-            if (dateFilter && dmyStr !== dateFilter) return;
+            if (fromFilterISO && r.date < fromFilterISO) return;
+            if (toFilterISO && r.date > toFilterISO) return;
+
             if (filterSite !== 'ALL' && (r.site || '') !== filterSite) return;
             if (filterSource !== 'ALL' && r.type === 'DELIVERY' && !(r.sourceType || '').includes(filterSource)) return;
             if (filterSource !== 'ALL' && r.type === 'PAYMENT') return;
