@@ -270,10 +270,11 @@
                 <select id="moreTabsSelect" class="tab-dropdown" onchange="openDropdownTab(this)">
                     <option value="">📄 ডকুমেন্ট ও রিপোর্ট ▾</option>
                     <option value="reportTab">📊 কোম্পানি ও তারিখ রিপোর্ট</option>
-                    <option value="nocTab">📄 ১. অনাপত্তিপত্র (NOC)</option>
-                    <option value="poTab">📑 ২. Purchase Order (PO)</option>
-                    <option value="truckTab">🚛 ৩. পণ্য সরবরাহ (ট্রাক)</option>
+                    <option value="nocTab" class="ksrm-only-opt">📄 ১. অনাপত্তিপত্র (NOC)</option>
+                    <option value="poTab" class="ksrm-only-opt">📑 ২. Purchase Order (PO)</option>
+                    <option value="truckTab" class="ksrm-only-opt">🚛 ৩. পণ্য সরবরাহ (ট্রাক)</option>
                 </select>
+
             </div>
 
             <div id="deliveryTab" class="panel active">
@@ -520,6 +521,12 @@
                     </div>
                     <button type="button" onclick="clearDateFilter()" style="padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; background:white; cursor:pointer; font-size:12px;">সব তারিখ</button>
                     <select id="filterSite" onchange="renderTable()"><option value="ALL">সব ডেলিভারি সাইট</option></select>
+                       <select id="filterSource" onchange="renderTable()">
+                        <option value="ALL">সব উৎস (Factory/Depot)</option>
+                        <option value="কোম্পানি">শুধু কোম্পানি (Factory)</option>
+                        <option value="ডিপো">শুধু ডিপো (Depot)</option>
+                    </select>
+
                     <select id="filterType" onchange="renderTable()">
                         <option value="ALL">সব লেনদেন</option>
                         <option value="DELIVERY">শুধু অর্ডার/ডেলিভারি</option>
@@ -852,6 +859,15 @@
         const isCement = cType.includes('সিমেন্ট');
 
         document.querySelectorAll('.active-comp-name').forEach(el => el.innerText = comp);
+         const isKSRM = comp.toLowerCase().includes('ksrm');
+        document.querySelectorAll('.ksrm-only-opt').forEach(opt => {
+            opt.style.display = isKSRM ? 'block' : 'none';
+        });
+        const activeTabEl = Array.from(document.querySelectorAll('#singleCompanyWorkspace .panel')).find(p => p.style.display === 'block');
+        if (!isKSRM && activeTabEl && ['nocTab', 'poTab', 'truckTab'].includes(activeTabEl.id)) {
+            openTab('deliveryTab', document.getElementById('tabBtnDel'));
+        }
+
         document.getElementById('qtyLabel').innerText = isCement ? 'মোট পরিমাণ (ব্যাগ) *' : 'মোট পরিমাণ (টন) *';
         document.getElementById('rateLabel').innerText = isCement ? 'দর / রেট (প্রতি ব্যাগ) *' : 'দর / রেট (প্রতি টন) *';
         document.getElementById('sourceTypeGroup').style.display = isCement ? 'flex' : 'none';
@@ -1044,7 +1060,7 @@
         alert('পেমেন্ট সেভ হয়েছে!');
     });
 
-    function renderCompanyReport() {
+       function renderCompanyReport() {
         const tbody = document.getElementById('companyReportBody');
         const fromISO = toISO(document.getElementById('repFromDate').value);
         const toISODate = toISO(document.getElementById('repToDate').value);
@@ -1052,26 +1068,45 @@
         if (comp === "ALL") return;
 
         let pay = 0, del = 0, qty = 0;
+        let facQty = 0, facAmt = 0, depQty = 0, depAmt = 0;
+
         records.forEach(r => {
             if (r.company.toLowerCase() !== comp.toLowerCase()) return;
             if (fromISO && r.date < fromISO) return;
             if (toISODate && r.date > toISODate) return;
-            if (r.type === 'PAYMENT') pay += r.amount;
-            else { del += r.amount; qty += r.qty; }
+            if (r.type === 'PAYMENT') {
+                pay += r.amount;
+            } else {
+                del += r.amount;
+                qty += r.qty;
+                if ((r.sourceType || '').includes('ডিপো')) {
+                    depQty += r.qty; depAmt += r.amount;
+                } else {
+                    facQty += r.qty; facAmt += r.amount;
+                }
+            }
         });
 
         const bal = pay - del;
         const isCem = getCompanyType(comp).includes('সিমেন্ট');
-        const qtyStr = isCem ? `${qty} ব্যাগ` : `${qty.toFixed(3)} টন`;
+        const unit = isCem ? 'ব্যাগ' : 'টন';
+        const fmt = (v) => isCem ? v : v.toFixed(3);
+
+        let breakdownHtml = '';
+        if (isCem && (facQty > 0 || depQty > 0)) {
+            breakdownHtml = `<br><small style="color:#2563eb;">🏭 কোম্পানি: ${fmt(facQty)} ${unit} (৳${facAmt.toLocaleString()}) | 🏪 ডিপো: ${fmt(depQty)} ${unit} (৳${depAmt.toLocaleString()})</small>`;
+        }
+
         tbody.innerHTML = `
             <tr>
-                <td><strong>${comp}</strong></td>
+                <td><strong>${comp}</strong>${breakdownHtml}</td>
                 <td style="color:green; font-weight:bold;">৳ ${pay.toLocaleString()}</td>
                 <td style="color:#c2410c; font-weight:bold;">৳ ${del.toLocaleString()}</td>
                 <td style="color:${bal>=0?'#16a34a':'#dc2626'}; font-weight:bold;">৳ ${bal.toLocaleString()}</td>
-                <td><strong>${qtyStr}</strong></td>
+                <td><strong>${fmt(qty)} ${unit}</strong></td>
             </tr>`;
     }
+
         function buildLoadRows(sizeObj, minRows) {
         let html = '', sum = 0, count = 0;
         const order = ["08 mm", "10 mm", "12 mm", "16 mm", "20 mm", "25 mm", "General"];
@@ -1152,7 +1187,19 @@
         const comp = document.getElementById('activeCompanySelect').value;
         if (comp === "ALL") return;
         const isCem = getCompanyType(comp).includes('সিমেন্ট');
-        const sig = localStorage.getItem('sumon_dealer_sig') || '';
+        const DEFAULT_DEALER_SIG = "./dealer-sign.jpg";
+        const DEFAULT_OFFICER_SIG = "./officer-sign.jpg";
+        const sig = localStorage.getItem('sumon_dealer_sig') || DEFAULT_DEALER_SIG;
+       const DEFAULT_DEALER_SIG = "./dealer-sign.jpg";
+        const DEFAULT_OFFICER_SIG = "./officer-sign.jpg";
+        const sig = localStorage.getItem('sumon_dealer_sig') || DEFAULT_DEALER_SIG;
+        const officerSig = localStorage.getItem('sumon_officer_sig') || DEFAULT_OFFICER_SIG;
+        const sigImgHtml = `<img src="${sig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;" onerror="this.style.display='none'">`;
+        const officerSigHtml = `<img src="${officerSig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;" onerror="this.style.display='none'">`;
+
+        const sigImgHtml = `<img src="${sig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;" onerror="this.style.display='none'">`;
+        const officerSigHtml = `<img src="${officerSig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;" onerror="this.style.display='none'">`;
+
         const sigImgHtml = sig ? `<img src="${sig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;">` : `<div style="height:35px;"></div>`;
         const officerSig = localStorage.getItem('sumon_officer_sig') || '';
         const officerSigHtml = officerSig ? `<img src="${officerSig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;">` : `<div style="height:35px;"></div>`;
@@ -1329,14 +1376,22 @@
         reader.readAsDataURL(file);
     }
 
-    function applySavedSignature() {
-        const sig = localStorage.getItem('sumon_dealer_sig');
-        document.querySelectorAll('.dealer-sig-preview').forEach(img => { img.src = sig || ''; img.style.display = sig ? 'block' : 'none'; });
-        document.querySelectorAll('.sig-spacer').forEach(sp => sp.style.display = sig ? 'none' : 'block');
+       function applySavedSignature() {
+        const sig = localStorage.getItem('sumon_dealer_sig') || "./dealer-sign.jpg";
+        document.querySelectorAll('.dealer-sig-preview').forEach(img => {
+            img.src = sig;
+            img.style.display = 'block';
+            img.onerror = () => { img.style.display = 'none'; };
+        });
+        document.querySelectorAll('.sig-spacer').forEach(sp => sp.style.display = 'none');
 
-        const offSig = localStorage.getItem('sumon_officer_sig');
-        document.querySelectorAll('.officer-sig-preview').forEach(img => { img.src = offSig || ''; img.style.display = offSig ? 'block' : 'none'; });
-        document.querySelectorAll('.officer-sig-spacer').forEach(sp => sp.style.display = offSig ? 'none' : 'block');
+        const offSig = localStorage.getItem('sumon_officer_sig') || "./officer-sign.jpg";
+        document.querySelectorAll('.officer-sig-preview').forEach(img => {
+            img.src = offSig;
+            img.style.display = 'block';
+            img.onerror = () => { img.style.display = 'none'; };
+        });
+        document.querySelectorAll('.officer-sig-spacer').forEach(sp => sp.style.display = 'none');
     }
 
     function editRecord(id) {
@@ -1419,18 +1474,20 @@
         await pushToCloud("DELETE", { id });
     }
 
-    function renderTable() {
+        function renderTable() {
         const activeComp = document.getElementById('activeCompanySelect').value;
         if (activeComp === "ALL") return;
 
         const tbody = document.getElementById('ledgerBody');
-        const search = document.getElementById('searchBox').value.toLowerCase();
+        const search = document.getElementById('searchBox').value.toLowerCase().trim();
         const dateFilter = document.getElementById('filterDateText').value.trim();
         const filterType = document.getElementById('filterType').value;
         const filterSite = document.getElementById('filterSite').value;
+        const filterSourceEl = document.getElementById('filterSource');
+        const filterSource = filterSourceEl ? filterSourceEl.value : 'ALL';
 
         tbody.innerHTML = '';
-        let totalPay = 0, totalDel = 0;
+        let totalPay = 0, totalDel = 0, filteredQty = 0;
         let sitesSet = new Set();
 
         records.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -1443,12 +1500,26 @@
 
             if (dateFilter && dmyStr !== dateFilter) return;
             if (filterSite !== 'ALL' && (r.site || '') !== filterSite) return;
-
-            if (r.type === 'PAYMENT') totalPay += r.amount;
-            else totalDel += r.amount;
-
+            if (filterSource !== 'ALL' && r.type === 'DELIVERY' && !(r.sourceType || '').includes(filterSource)) return;
+            if (filterSource !== 'ALL' && r.type === 'PAYMENT') return;
             if (filterType !== 'ALL' && r.type !== filterType) return;
-            if (search && !`${r.customer||''} ${r.noc||''} ${r.truck||''} ${r.site||''}`.toLowerCase().includes(search)) return;
+
+            // Universal Search across ALL fields (Company, Depot, Bank, Method, Qty, Rate, Amount, Driver, Truck, Site, NOC, Note)
+            const fullSearchBlob = `
+                ${dmyStr} ${r.company} ${r.product||''} ${r.sourceType||''} ${r.noc||''}
+                ${r.qty||''} ${r.rate||''} ${r.amount||''} ${r.site||''}
+                ${r.truck||''} ${r.driver||''} ${r.driverPhone||''}
+                ${r.customer||''} ${r.bank||''} ${r.branch||''} ${r.account||''} ${r.method||''} ${r.note||''}
+            `.toLowerCase();
+
+            if (search && !fullSearchBlob.includes(search)) return;
+
+            if (r.type === 'PAYMENT') {
+                totalPay += r.amount;
+            } else {
+                totalDel += r.amount;
+                filteredQty += r.qty;
+            }
 
             const actionBtns = currentUser === "ADMIN"
                 ? `<button class="btn-edit" onclick="editRecord(${r.id})">এডিট</button><button class="btn-del" onclick="deleteRecord(${r.id})">মুছুন</button>`
@@ -1476,6 +1547,7 @@
         siteSel.innerHTML = '<option value="ALL">সব ডেলিভারি সাইট</option>';
         sitesSet.forEach(s => { siteSel.innerHTML += `<option value="${s}" ${s===curSite?'selected':''}>📍 ${s}</option>`; });
     }
+
 </script>
     <script>
   if ('serviceWorker' in navigator) {
