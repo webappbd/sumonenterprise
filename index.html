@@ -424,10 +424,17 @@
                         </div>
                         <div class="form-group"><label>চিঠির তারিখ</label><input type="text" id="nocLetterDate" oninput="generateDocs()"></div>
                     </div>
-                    <div style="margin-top:8px;">
-                        <label style="font-size:12px; font-weight:bold;">🖋️ ডিজিটাল সিল ও স্বাক্ষর আপলোড:</label>
-                        <input type="file" accept="image/*" onchange="loadSignature(event)" style="font-size:12px;">
+                      <div style="margin-top:8px; display:flex; gap:15px; flex-wrap:wrap;">
+                        <div>
+                            <label style="font-size:12px; font-weight:bold;">🖋️ ডিলারের সিল ও স্বাক্ষর:</label>
+                            <input type="file" accept="image/*" onchange="loadSignature(event, 'sumon_dealer_sig')" style="font-size:12px;">
+                        </div>
+                        <div>
+                            <label style="font-size:12px; font-weight:bold;">🖋️ কোম্পানি অফিসারের স্বাক্ষর:</label>
+                            <input type="file" accept="image/*" onchange="loadSignature(event, 'sumon_officer_sig')" style="font-size:12px;">
+                        </div>
                     </div>
+
                     <button class="btn-submit" style="background:#1e3a8a;" onclick="printDoc('print-noc')">🖨️ অনাপত্তিপত্র (NOC) প্রিন্ট / PDF</button>
                 </div>
 
@@ -459,7 +466,12 @@
                             <div class="sig-spacer" style="height:40px;"></div>
                             <div style="border-top: 1px dotted #000; padding-top: 5px;">সংশ্লিষ্ট ডিলার এর সিল ও স্বাক্ষর</div>
                         </div>
-                        <div style="width:31%; text-align:center;"><div style="height:40px;"></div><div style="border-top: 1px dotted #000; padding-top: 5px;">সেলস্ অফিসারের স্বাক্ষর</div></div>
+                        <div style="width:31%; text-align:center;">
+                        <img class="officer-sig-preview" src="" style="max-height:50px; max-width:140px; display:none; margin:0 auto;">
+                        <div class="officer-sig-spacer" style="height:40px;"></div>
+                        <div style="border-top: 1px dotted #000; padding-top: 5px;">সেলস্ অফিসারের স্বাক্ষর</div>
+                    </div>
+
                         <div style="width:31%; text-align:center;"><div style="height:40px;"></div><div style="border-top: 1px dotted #000; padding-top: 5px;">ইনচার্জ এর স্বাক্ষর</div></div>
                     </div>
                     <div class="sig-bottom"><span>ডিলার অপারেশন এর স্বাক্ষর</span></div>
@@ -1142,6 +1154,8 @@
         const isCem = getCompanyType(comp).includes('সিমেন্ট');
         const sig = localStorage.getItem('sumon_dealer_sig') || '';
         const sigImgHtml = sig ? `<img src="${sig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;">` : `<div style="height:35px;"></div>`;
+        const officerSig = localStorage.getItem('sumon_officer_sig') || '';
+        const officerSigHtml = officerSig ? `<img src="${officerSig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;">` : `<div style="height:35px;"></div>`;
 
         const nFrom = toISO(document.getElementById('nocFromDate').value);
         const nTo = toISO(document.getElementById('nocToDate').value);
@@ -1203,7 +1217,7 @@
                     </div>
                     <div style="margin-top:25px; font-weight:bold;">As per ${comp}.</div>
                     <div style="display:flex; justify-content:space-between; margin-top:45px;">
-                        <div><div style="height:35px;"></div><div style="border-top:1px dotted #000; padding-top:4px; font-weight:bold;">Md. Zaminul Islam</div><div>Rangpur- 2<br>KG- 8624</div></div>
+                        <div>${officerSigHtml}<div style="border-top:1px dotted #000; padding-top:4px; font-weight:bold;">Md. Zaminul Islam</div><div>Rangpur- 2<br>KG- 8624</div></div>
                         <div style="text-align:center;">
                             ${sigImgHtml}
                             <div style="color:#7e22ce; font-size:12px; font-weight:bold;">মেসার্স সুমন এন্টারপ্রাইজ</div>
@@ -1270,7 +1284,7 @@
                         <strong>বি.দ্রঃ</strong> আমি নিম্ন স্বাক্ষরকারী মো: মেহেমুদ হাসান , স্বত্বাধিকারি/ব্যবস্থাপক মেসার্স সুমন এন্টারপ্রাইজ এই মর্মে প্রত্যায়ন করছি যে পণ্য ট্রাকে লোড হবার পর ডেলিভারি পয়েন্টে পৌছা পর্যন্ত এর সকল প্রকার দায় দায়িত্ব আমি নিজে বহন করবো।
                     </div>
                     <div style="display:flex; justify-content:space-between; margin-top:40px;">
-                        <div><div style="height:35px;"></div><div style="border-top:1px dotted #000; padding-top:4px;">(কোম্পানি প্রতিনিধির নাম ও স্বাক্ষর)<br>ফোন নং: 01332523444</div></div>
+                        <div>${officerSigHtml}<div style="border-top:1px dotted #000; padding-top:4px;">(কোম্পানি প্রতিনিধির নাম ও স্বাক্ষর)<br>ফোন নং: 01332523444</div></div>
                         <div style="text-align:center;">
                             ${sigImgHtml}
                             <div style="border-top:1px dotted #000; padding-top:4px;">(স্বত্বাধিকারির স্বাক্ষর ও সিল)<br>ফোন নং: ০১৭১৩-২১৯৬৩৫</div>
@@ -1304,11 +1318,15 @@
         window.print();
     }
 
-    function loadSignature(event) {
+        function loadSignature(event, storageKey) {
         const file = event.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = e => { localStorage.setItem('sumon_dealer_sig', e.target.result); applySavedSignature(); };
+        reader.onload = e => {
+            localStorage.setItem(storageKey || 'sumon_dealer_sig', e.target.result);
+            applySavedSignature();
+            generateDocs();
+        };
         reader.readAsDataURL(file);
     }
 
@@ -1316,7 +1334,12 @@
         const sig = localStorage.getItem('sumon_dealer_sig');
         document.querySelectorAll('.dealer-sig-preview').forEach(img => { img.src = sig || ''; img.style.display = sig ? 'block' : 'none'; });
         document.querySelectorAll('.sig-spacer').forEach(sp => sp.style.display = sig ? 'none' : 'block');
+
+        const offSig = localStorage.getItem('sumon_officer_sig');
+        document.querySelectorAll('.officer-sig-preview').forEach(img => { img.src = offSig || ''; img.style.display = offSig ? 'block' : 'none'; });
+        document.querySelectorAll('.officer-sig-spacer').forEach(sp => sp.style.display = offSig ? 'none' : 'block');
     }
+
     function editRecord(id) {
         const r = records.find(item => item.id === id);
         if (!r) return;
