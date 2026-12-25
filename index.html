@@ -258,6 +258,16 @@
             border: 1px solid #000 !important;
             border-collapse: collapse !important;
         }
+        /* Fix NOC Table Borders & Compact Preview Spacing */
+        #nocTab table, #nocTab th, #nocTab td {
+            border: 1px solid #000000 !important;
+            border-collapse: collapse !important;
+            padding: 5px 8px !important;
+        }
+        #nocPreviewWrap .a4-page {
+            min-height: auto !important;
+            margin: 0 auto !important;
+        }
 
     </style>
 </head>
@@ -507,7 +517,7 @@
                     <button class="btn-submit" style="background:#1e3a8a;" onclick="printDoc('print-noc')">🖨️ অনাপত্তিপত্র (NOC) প্রিন্ট / PDF</button>
                 </div>
 
-               <div id="nocPreviewWrap" class="a4-preview-wrapper"><div class="a4-page"></div>
+               <div id="nocPreviewWrap" class="a4-preview-wrapper"><div class="a4-page">
                     <div style="margin-bottom:14px;">তারিখ- <span id="outNocDate"></span></div>
                     <div style="margin-bottom:14px; white-space:pre-line;">বরাবর
 পরিচালক (সেলস এন্ড মার্কেটিং)
