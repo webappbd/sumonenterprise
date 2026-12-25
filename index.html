@@ -1187,20 +1187,12 @@
         const comp = document.getElementById('activeCompanySelect').value;
         if (comp === "ALL") return;
         const isCem = getCompanyType(comp).includes('সিমেন্ট');
-        const DEFAULT_DEALER_SIG = "./dealer-sign.jpg";
+        const DEFAULT_DEALER_SIG = "./dealer%20sign.jpg";
         const DEFAULT_OFFICER_SIG = "./officer-sign.jpg";
         const sig = localStorage.getItem('sumon_dealer_sig') || DEFAULT_DEALER_SIG;
-        const DEFAULT_OFFICER_SIG = "./officer-sign.jpg";
         const officerSig = localStorage.getItem('sumon_officer_sig') || DEFAULT_OFFICER_SIG;
         const sigImgHtml = `<img src="${sig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;" onerror="this.style.display='none'">`;
         const officerSigHtml = `<img src="${officerSig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;" onerror="this.style.display='none'">`;
-
-        const sigImgHtml = `<img src="${sig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;" onerror="this.style.display='none'">`;
-        const officerSigHtml = `<img src="${officerSig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;" onerror="this.style.display='none'">`;
-
-        const sigImgHtml = sig ? `<img src="${sig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;">` : `<div style="height:35px;"></div>`;
-        const officerSig = localStorage.getItem('sumon_officer_sig') || '';
-        const officerSigHtml = officerSig ? `<img src="${officerSig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;">` : `<div style="height:35px;"></div>`;
 
         const nFrom = toISO(document.getElementById('nocFromDate').value);
         const nTo = toISO(document.getElementById('nocToDate').value);
