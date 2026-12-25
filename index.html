@@ -163,18 +163,24 @@
             .tab-btn { padding: 9px 8px; font-size: 12.5px; text-align: center; }
             .tab-dropdown { grid-column: span 2; width: 100%; max-width: 100%; padding: 8px 10px; font-size: 13px; box-sizing: border-box; }
 
-            /* Compact 2-column Form Grid on Mobile */
-            .panel { padding: 14px 12px; border-radius: 10px; }
-            .panel h2 { font-size: 15px; margin-bottom: 10px; }
-            .form-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
-            .form-group label { font-size: 11.5px; margin-bottom: 3px; }
-            .form-group input, .form-group select { padding: 8px 9px; font-size: 13px; }
+                        /* Fix Grid & Input Overflow on Mobile */
+            html, body { overflow-x: hidden; max-width: 100%; }
+            .container { padding: 0 8px; margin: 10px auto; width: 100%; }
+            .panel { padding: 12px 10px; border-radius: 10px; width: 100%; overflow: hidden; }
+            .panel h2 { font-size: 14.5px; margin-bottom: 10px; }
+
+            .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+            .form-group { min-width: 0; width: 100%; }
+            .form-group label { font-size: 11px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .form-group input, .form-group select { width: 100%; min-width: 0; max-width: 100%; padding: 7px 8px; font-size: 12.5px; box-sizing: border-box; }
+            .date-box { width: 100%; min-width: 0; }
 
             /* Compact Load Boxes */
-            .loads-wrapper { grid-template-columns: 1fr; gap: 8px; }
-            .load-box { padding: 10px; }
-            .size-mini-grid { gap: 6px; }
-            .size-mini-grid input { padding: 5px; font-size: 12.5px; }
+            .loads-wrapper { grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+            .load-box { padding: 9px; min-width: 0; width: 100%; }
+            .size-mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+            .size-mini-grid > div { min-width: 0; }
+            .size-mini-grid input { width: 100%; min-width: 0; padding: 5px 6px; font-size: 12px; box-sizing: border-box; }
 
             .btn-submit { width: 100%; padding: 11px; font-size: 14px; }
             .btn-cancel { width: 100%; margin-left: 0; margin-top: 8px; }
