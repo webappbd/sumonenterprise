@@ -221,6 +221,43 @@
                 margin: 0 !important;
             }
         }
+        /* Hide A4 Preview by default on ALL screens until Preview button is clicked */
+        @media screen {
+            .a4-preview-wrapper {
+                display: none;
+                background: #e2e8f0;
+                padding: 12px;
+                border-radius: 10px;
+                margin-top: 12px;
+                overflow-x: auto;
+            }
+            .a4-preview-wrapper.show-preview {
+                display: block;
+            }
+        }
+        @media screen and (max-width: 768px) {
+            .a4-preview-wrapper .a4-page {
+                transform: scale(0.45);
+                transform-origin: top left;
+                margin-bottom: -160mm;
+            }
+        }
+        @media print {
+            .a4-preview-wrapper {
+                display: block !important;
+                padding: 0 !important;
+                background: white !important;
+            }
+            .a4-preview-wrapper .a4-page {
+                transform: none !important;
+                margin: 0 !important;
+            }
+        }
+        /* Ensure NOC Table Borders Always Show */
+        #nocTab .a4-page table, #nocTab .a4-page th, #nocTab .a4-page td {
+            border: 1px solid #000 !important;
+            border-collapse: collapse !important;
+        }
 
     </style>
 </head>
@@ -1385,11 +1422,7 @@
         if (tabId === 'reportTab') renderCompanyReport();
         generateDocs();
     }
-    function toggleDocPreview(wrapId) {
-        const el = document.getElementById(wrapId);
-        if (el) el.classList.toggle('show-preview');
-    }
-
+   
     function printDoc(modeClass) {
         document.body.className = modeClass;
         window.print();
@@ -1586,6 +1619,13 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
+       function toggleDocPreview(wrapId) {
+        const el = document.getElementById(wrapId);
+        if (!el) return;
+        el.classList.toggle('show-preview');
+        generateDocs();
+    }
+     
 </script>
 
 </body>
