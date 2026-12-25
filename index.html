@@ -1190,9 +1190,7 @@
         const DEFAULT_DEALER_SIG = "./dealer-sign.jpg";
         const DEFAULT_OFFICER_SIG = "./officer-sign.jpg";
         const sig = localStorage.getItem('sumon_dealer_sig') || DEFAULT_DEALER_SIG;
-       const DEFAULT_DEALER_SIG = "./dealer-sign.jpg";
         const DEFAULT_OFFICER_SIG = "./officer-sign.jpg";
-        const sig = localStorage.getItem('sumon_dealer_sig') || DEFAULT_DEALER_SIG;
         const officerSig = localStorage.getItem('sumon_officer_sig') || DEFAULT_OFFICER_SIG;
         const sigImgHtml = `<img src="${sig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;" onerror="this.style.display='none'">`;
         const officerSigHtml = `<img src="${officerSig}" style="max-height:45px; max-width:140px; display:block; margin:0 auto;" onerror="this.style.display='none'">`;
