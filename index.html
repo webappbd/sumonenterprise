@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="সুমন এন্টারপ্রাইজ">
-    <link rel="manifest" href="manifest.json">
+    <link id="dynamicManifest" rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e3a8a'/><text x='50' y='67' font-size='52' font-weight='bold' text-anchor='middle' fill='%23facc15'>SE</text></svg>">
 
     <style>
@@ -758,6 +758,53 @@
         }
     }
     applyDirectLoginLink();
+        // Generate unique PWA Manifest per user (?user=admin, ?user=ksrm, etc.)
+    function setupDynamicUserManifest() {
+        const u = directUserParam || 'portal';
+        let appTitle = 'মেসার্স সুমন এন্টারপ্রাইজ';
+        let shortTitle = 'সুমন এন্টারপ্রাইজ';
+
+        if (u === 'admin') {
+            appTitle = 'সুমন এন্টারপ্রাইজ (Admin)';
+            shortTitle = 'Sumon Admin';
+        } else if (u !== 'portal') {
+            const matched = companies.find(c =>
+                c.name.toLowerCase().replace(/\s+/g, '') === u.replace(/\s+/g, '') ||
+                c.name.toLowerCase().includes(u)
+            );
+            if (matched) {
+                appTitle = `${matched.name} - সুমন এন্টারপ্রাইজ`;
+                shortTitle = matched.name;
+            }
+        }
+
+        const baseUrl = window.location.origin + window.location.pathname;
+        const fullStartUrl = directUserParam ? `${baseUrl}?user=${encodeURIComponent(directUserParam)}` : baseUrl;
+        const iconUrl = `${window.location.origin}/sumonenterprise/logo.png`;
+
+        const manifestObj = {
+            id: fullStartUrl,
+            name: appTitle,
+            short_name: shortTitle,
+            start_url: fullStartUrl,
+            scope: baseUrl,
+            display: "standalone",
+            orientation: "portrait",
+            background_color: "#1e3a8a",
+            theme_color: "#1e3a8a",
+            icons: [
+                { src: iconUrl, sizes: "192x192", type: "image/png", purpose: "any" },
+                { src: iconUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        const manifestURL = URL.createObjectURL(blob);
+        const linkEl = document.getElementById('dynamicManifest');
+        if (linkEl) linkEl.setAttribute('href', manifestURL);
+    }
+    setupDynamicUserManifest();
+
 
     function handleLogin() {
         const user = document.getElementById('loginUserSelect').value;
@@ -919,6 +966,53 @@
                 localStorage.setItem('sumon_companies', JSON.stringify(companies));
                 refreshCompanyDropdowns();
                 applyDirectLoginLink();
+                  // Generate unique PWA Manifest per user (?user=admin, ?user=ksrm, etc.)
+    function setupDynamicUserManifest() {
+        const u = directUserParam || 'portal';
+        let appTitle = 'মেসার্স সুমন এন্টারপ্রাইজ';
+        let shortTitle = 'সুমন এন্টারপ্রাইজ';
+
+        if (u === 'admin') {
+            appTitle = 'সুমন এন্টারপ্রাইজ (Admin)';
+            shortTitle = 'Sumon Admin';
+        } else if (u !== 'portal') {
+            const matched = companies.find(c =>
+                c.name.toLowerCase().replace(/\s+/g, '') === u.replace(/\s+/g, '') ||
+                c.name.toLowerCase().includes(u)
+            );
+            if (matched) {
+                appTitle = `${matched.name} - সুমন এন্টারপ্রাইজ`;
+                shortTitle = matched.name;
+            }
+        }
+
+        const baseUrl = window.location.origin + window.location.pathname;
+        const fullStartUrl = directUserParam ? `${baseUrl}?user=${encodeURIComponent(directUserParam)}` : baseUrl;
+        const iconUrl = `${window.location.origin}/sumonenterprise/logo.png`;
+
+        const manifestObj = {
+            id: fullStartUrl,
+            name: appTitle,
+            short_name: shortTitle,
+            start_url: fullStartUrl,
+            scope: baseUrl,
+            display: "standalone",
+            orientation: "portrait",
+            background_color: "#1e3a8a",
+            theme_color: "#1e3a8a",
+            icons: [
+                { src: iconUrl, sizes: "192x192", type: "image/png", purpose: "any" },
+                { src: iconUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+        };
+
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+        const manifestURL = URL.createObjectURL(blob);
+        const linkEl = document.getElementById('dynamicManifest');
+        if (linkEl) linkEl.setAttribute('href', manifestURL);
+    }
+    setupDynamicUserManifest();
+      
             }
 
             renderCompanyManagerList();
