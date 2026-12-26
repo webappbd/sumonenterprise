@@ -10,15 +10,15 @@
   "theme_color": "#1e3a8a",
   "icons": [
     {
-      "src": "/sumonenterprise/officer-sign.jpg",
+      "src": "/sumonenterprise/logo.png",
       "sizes": "192x192",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/sumonenterprise/officer-sign.jpg",
+      "src": "/sumonenterprise/logo.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
