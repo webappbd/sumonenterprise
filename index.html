@@ -275,6 +275,7 @@
 <div id="loginScreen">
     <h2>মেসার্স সুমন এন্টারপ্রাইজ</h2>
     <p style="font-size:13px; color:#64748b; margin-bottom:18px;">ডিলার ও কোম্পানি অফিসার লগইন</p>
+    <div id="directUserBanner" style="display:none; background:#eff6ff; color:#1e3a8a; border:1px solid #bfdbfe; padding:10px; border-radius:8px; font-weight:bold; margin-bottom:12px; font-size:15px;"></div>
     <select id="loginUserSelect" class="login-input"></select>
     <input type="password" id="loginPassword" class="login-input" placeholder="পাসওয়ার্ড দিন">
     <button class="btn-login" onclick="handleLogin()">লগইন করুন</button>
@@ -723,6 +724,40 @@
         renderCompanyManagerList();
     }
     refreshCompanyDropdowns();
+    // Check URL Parameter (?user=ksrm, ?user=crown, ?user=admin etc.)
+    const urlParams = new URLSearchParams(window.location.search);
+    const directUserParam = (urlParams.get('user') || '').trim().toLowerCase();
+
+    function applyDirectLoginLink() {
+        const loginSel = document.getElementById('loginUserSelect');
+        const banner = document.getElementById('directUserBanner');
+        if (!directUserParam) {
+            loginSel.style.display = 'block';
+            banner.style.display = 'none';
+            return;
+        }
+
+        if (directUserParam === 'admin') {
+            loginSel.value = 'ADMIN';
+            loginSel.style.display = 'none';
+            banner.style.display = 'block';
+            banner.innerText = '👑 মালিক / অ্যাডমিন লগইন';
+            return;
+        }
+
+        const matchedComp = companies.find(c =>
+            c.name.toLowerCase().replace(/\s+/g, '') === directUserParam.replace(/\s+/g, '') ||
+            c.name.toLowerCase().includes(directUserParam)
+        );
+
+        if (matchedComp) {
+            loginSel.value = matchedComp.name;
+            loginSel.style.display = 'none';
+            banner.style.display = 'block';
+            banner.innerText = `🏢 ${matchedComp.name} — অফিসার লগইন`;
+        }
+    }
+    applyDirectLoginLink();
 
     function handleLogin() {
         const user = document.getElementById('loginUserSelect').value;
@@ -879,10 +914,13 @@
             }));
             localStorage.setItem('sumon_cloud_cache', JSON.stringify(records));
 
-            if (payload.companies && payload.companies.length > 0) {
+                if (payload.companies && payload.companies.length > 0) {
                 companies = payload.companies;
                 localStorage.setItem('sumon_companies', JSON.stringify(companies));
                 refreshCompanyDropdowns();
+                applyDirectLoginLink();
+            }
+
             }
 
             renderCompanyManagerList();
