@@ -819,6 +819,7 @@
         }
 
         currentUser = user;
+        localStorage.setItem('sumon_logged_in_user', user);
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('appSection').style.display = 'block';
         document.getElementById('loggedUserBadge').innerText = user === "ADMIN" ? "👑 অ্যাডমিন" : `🏢 ${user}`;
@@ -838,9 +839,42 @@
         onGlobalCompanySwitch();
         syncFromGoogleDrive(false);
     }
+    // Auto-restore login session on page refresh or app reopen
+    function restoreSavedSession() {
+        const savedUser = localStorage.getItem('sumon_logged_in_user');
+        if (!savedUser) return;
+
+        // If URL has ?user=..., ensure saved session matches it
+        if (directUserParam) {
+            if (directUserParam === 'admin' && savedUser !== 'ADMIN') return;
+            if (directUserParam !== 'admin' && !savedUser.toLowerCase().includes(directUserParam)) return;
+        }
+
+        currentUser = savedUser;
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appSection').style.display = 'block';
+        document.getElementById('loggedUserBadge').innerText = savedUser === "ADMIN" ? "👑 অ্যাডমিন" : `🏢 ${savedUser}`;
+
+        const globalSel = document.getElementById('activeCompanySelect');
+        if (currentUser !== "ADMIN") {
+            globalSel.value = currentUser;
+            globalSel.disabled = true;
+            document.getElementById('btnManageComp').style.display = 'none';
+        } else {
+            globalSel.value = "ALL";
+            globalSel.disabled = false;
+            document.getElementById('btnManageComp').style.display = 'inline-block';
+        }
+
+        applySavedSignature();
+        onGlobalCompanySwitch();
+        syncFromGoogleDrive(false);
+    }
+    restoreSavedSession();
 
     function logout() {
         currentUser = null;
+        localStorage.removeItem('sumon_logged_in_user');
         document.getElementById('appSection').style.display = 'none';
         document.getElementById('loginScreen').style.display = 'block';
     }
