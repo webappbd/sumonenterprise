@@ -10,8 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="সুমন এন্টারপ্রাইজ">
     <link id="dynamicManifest" rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e3a8a'/><text x='50' y='67' font-size='52' font-weight='bold' text-anchor='middle' fill='%23facc15'>SE</text></svg>">
-
+    <link rel="icon" type="image/png" href="./logo.png">
     <style>
         :root {
             --primary: #1e3a8a; --secondary: #2563eb; --success: #16a34a;
@@ -52,7 +51,6 @@
         }
 
         .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
-        @media (max-width: 650px) { .summary-grid { grid-template-columns: 1fr; } }
         .card { background: var(--card); padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-top: 4px solid var(--primary); }
         .card.green { border-top-color: var(--success); }
         .card.orange { border-top-color: var(--warning); }
@@ -123,10 +121,60 @@
         .sig-bottom { text-align: center; margin-top: 50px; font-size: 13.5px; }
         .sig-bottom span { display: inline-block; border-top: 1px dotted #000; padding: 5px 25px 0 25px; }
 
+        #nocTab table, #nocTab th, #nocTab td { border: 1px solid #000000 !important; border-collapse: collapse !important; padding: 5px 8px !important; }
+        #nocPreviewWrap .a4-page { min-height: auto !important; margin: 0 auto !important; }
+
+        @media screen {
+            .a4-preview-wrapper { display: none; background: #e2e8f0; padding: 12px; border-radius: 10px; margin-top: 12px; overflow-x: auto; }
+            .a4-preview-wrapper.show-preview { display: block; }
+        }
+        @media screen and (max-width: 768px) {
+            .a4-preview-wrapper .a4-page { transform: scale(0.45); transform-origin: top left; margin-bottom: -160mm; }
+        }
+        @media (max-width: 600px) {
+            html, body { overflow-x: hidden; max-width: 100%; padding-bottom: 30px; }
+            header { padding: 12px 14px; }
+            header h1 { font-size: 16.5px !important; }
+            .user-badge, #syncStatus { font-size: 11px; padding: 4px 9px; }
+            .btn-logout { padding: 5px 10px; font-size: 11.5px; }
+            .container { padding: 0 8px; margin: 10px auto; width: 100%; }
+            .company-selector-bar { padding: 10px; gap: 6px; }
+            .company-selector-bar label { font-size: 13.5px; }
+            .comp-controls { width: 100%; display: flex; gap: 6px; align-items: center; }
+            .company-selector-bar select { flex: 1; min-width: 0; font-size: 13px; padding: 7px 8px; }
+            .btn-manage-comp { padding: 7px 9px; font-size: 11.5px; white-space: nowrap; flex-shrink: 0; }
+            .summary-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+            .card { padding: 8px 6px; border-radius: 8px; text-align: center; border-top-width: 3px; }
+            .card h3 { font-size: 10px; margin-bottom: 3px; white-space: nowrap; }
+            .card .amount { font-size: 12.5px; letter-spacing: -0.3px; }
+            .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; width: 100%; }
+            .tab-btn { padding: 8px 2px; font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 6px; }
+            .tab-dropdown { grid-column: auto; width: 100%; min-width: 0; padding: 8px 2px; font-size: 11px; border-radius: 6px; text-align: center; }
+            .panel { padding: 12px 10px; border-radius: 10px; width: 100%; overflow: hidden; }
+            .panel h2 { font-size: 14.5px; margin-bottom: 10px; }
+            .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+            .form-group { min-width: 0; width: 100%; }
+            .form-group label { font-size: 11px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .form-group input, .form-group select { width: 100%; min-width: 0; max-width: 100%; padding: 7px 8px; font-size: 12.5px; box-sizing: border-box; }
+            .date-box { width: 100%; min-width: 0; }
+            .loads-wrapper { grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+            .load-box { padding: 9px; min-width: 0; width: 100%; }
+            .size-mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+            .size-mini-grid > div { min-width: 0; }
+            .size-mini-grid input { width: 100%; min-width: 0; padding: 5px 6px; font-size: 12px; box-sizing: border-box; }
+            .btn-submit { width: 100%; padding: 11px; font-size: 14px; }
+            .btn-cancel { width: 100%; margin-left: 0; margin-top: 8px; }
+            .filter-bar { gap: 6px; }
+            .filter-bar input, .filter-bar select { font-size: 12px; padding: 7px 8px; flex: 1 1 45%; }
+            .btn-print { width: 100%; margin-left: 0; text-align: center; }
+            table.ledger-table th, table.ledger-table td { padding: 7px 6px; font-size: 11.5px; white-space: nowrap; }
+        }
         @media print {
             body { background: white; padding: 0; }
             .no-print, header, .company-selector-bar, .summary-grid, .tabs, .filter-bar, .doc-controls { display: none !important; }
             .panel, #ledgerSection, #allCompaniesOverview { display: none !important; }
+            .a4-preview-wrapper { display: block !important; padding: 0 !important; background: white !important; }
+            .a4-preview-wrapper .a4-page { transform: none !important; margin: 0 !important; }
             body.print-noc #nocTab { display: block !important; box-shadow: none; padding: 0; margin: 0; }
             body.print-po #poTab { display: block !important; box-shadow: none; padding: 0; margin: 0; }
             body.print-truck #truckTab { display: block !important; box-shadow: none; padding: 0; margin: 0; }
@@ -135,140 +183,6 @@
             body.print-ledger #ledgerSection { display: block !important; box-shadow: none; }
             .a4-page { box-shadow: none; margin: 0; width: 100%; padding: 8mm 12mm; }
         }
-                /* Mobile App Pro Polish */
-        @media (max-width: 600px) {
-            body { padding-bottom: 30px; }
-            header { padding: 12px 14px; }
-            header h1 { font-size: 16.5px !important; }
-            .user-badge, #syncStatus { font-size: 11px; padding: 4px 9px; }
-            .btn-logout { padding: 5px 10px; font-size: 11.5px; }
-
-            .container { padding: 0 10px; margin: 12px auto; }
-            .company-selector-bar { padding: 10px; gap: 6px; }
-            .company-selector-bar label { font-size: 13.5px; }
-            .comp-controls { width: 100%; display: flex; gap: 6px; align-items: center; }
-            .company-selector-bar select { flex: 1; min-width: 0; font-size: 13px; padding: 7px 8px; }
-            .btn-manage-comp { padding: 7px 9px; font-size: 11.5px; white-space: nowrap; flex-shrink: 0; }
-
-
-            /* Compact 3-column Single Line Summary Cards */
-            .summary-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-            .summary-grid .card:last-child { grid-column: auto; }
-            .card { padding: 8px 6px; border-radius: 8px; text-align: center; border-top-width: 3px; }
-            .card h3 { font-size: 10px; margin-bottom: 3px; white-space: nowrap; }
-            .card .amount { font-size: 12.5px; letter-spacing: -0.3px; }
-
-            /* All 4 Tabs in a Single Compact Row */
-            .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; width: 100%; }
-            .tab-btn { padding: 8px 2px; font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 6px; }
-            .tab-dropdown { grid-column: auto; width: 100%; min-width: 0; padding: 8px 2px; font-size: 11px; border-radius: 6px; text-align: center; }
-
-                        /* Fix Grid & Input Overflow on Mobile */
-            html, body { overflow-x: hidden; max-width: 100%; }
-            .container { padding: 0 8px; margin: 10px auto; width: 100%; }
-            .panel { padding: 12px 10px; border-radius: 10px; width: 100%; overflow: hidden; }
-            .panel h2 { font-size: 14.5px; margin-bottom: 10px; }
-
-            .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-            .form-group { min-width: 0; width: 100%; }
-            .form-group label { font-size: 11px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-            .form-group input, .form-group select { width: 100%; min-width: 0; max-width: 100%; padding: 7px 8px; font-size: 12.5px; box-sizing: border-box; }
-            .date-box { width: 100%; min-width: 0; }
-
-            /* Compact Load Boxes */
-            .loads-wrapper { grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
-            .load-box { padding: 9px; min-width: 0; width: 100%; }
-            .size-mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
-            .size-mini-grid > div { min-width: 0; }
-            .size-mini-grid input { width: 100%; min-width: 0; padding: 5px 6px; font-size: 12px; box-sizing: border-box; }
-
-            .btn-submit { width: 100%; padding: 11px; font-size: 14px; }
-            .btn-cancel { width: 100%; margin-left: 0; margin-top: 8px; }
-
-            /* Compact Filter & Table */
-            .filter-bar { gap: 6px; }
-            .filter-bar input, .filter-bar select { font-size: 12px; padding: 7px 8px; flex: 1 1 45%; }
-            .btn-print { width: 100%; margin-left: 0; text-align: center; }
-            table.ledger-table th, table.ledger-table td { padding: 7px 6px; font-size: 11.5px; white-space: nowrap; }
-        }
-        /* Hide direct A4 preview on mobile until Preview button is clicked */
-        @media (max-width: 768px) {
-            .a4-preview-wrapper {
-                display: none;
-                overflow-x: auto;
-                background: #e2e8f0;
-                padding: 8px;
-                border-radius: 8px;
-                margin-top: 10px;
-            }
-            .a4-preview-wrapper.show-preview {
-                display: block;
-            }
-            .a4-preview-wrapper .a4-page {
-                transform: scale(0.45);
-                transform-origin: top left;
-                margin-bottom: -155mm;
-            }
-        }
-        @media print {
-            .a4-preview-wrapper {
-                display: block !important;
-                padding: 0 !important;
-                background: white !important;
-            }
-            .a4-preview-wrapper .a4-page {
-                transform: none !important;
-                margin: 0 !important;
-            }
-        }
-        /* Hide A4 Preview by default on ALL screens until Preview button is clicked */
-        @media screen {
-            .a4-preview-wrapper {
-                display: none;
-                background: #e2e8f0;
-                padding: 12px;
-                border-radius: 10px;
-                margin-top: 12px;
-                overflow-x: auto;
-            }
-            .a4-preview-wrapper.show-preview {
-                display: block;
-            }
-        }
-        @media screen and (max-width: 768px) {
-            .a4-preview-wrapper .a4-page {
-                transform: scale(0.45);
-                transform-origin: top left;
-                margin-bottom: -160mm;
-            }
-        }
-        @media print {
-            .a4-preview-wrapper {
-                display: block !important;
-                padding: 0 !important;
-                background: white !important;
-            }
-            .a4-preview-wrapper .a4-page {
-                transform: none !important;
-                margin: 0 !important;
-            }
-        }
-        /* Ensure NOC Table Borders Always Show */
-        #nocTab .a4-page table, #nocTab .a4-page th, #nocTab .a4-page td {
-            border: 1px solid #000 !important;
-            border-collapse: collapse !important;
-        }
-        /* Fix NOC Table Borders & Compact Preview Spacing */
-        #nocTab table, #nocTab th, #nocTab td {
-            border: 1px solid #000000 !important;
-            border-collapse: collapse !important;
-            padding: 5px 8px !important;
-        }
-        #nocPreviewWrap .a4-page {
-            min-height: auto !important;
-            margin: 0 auto !important;
-        }
-
     </style>
 </head>
 <body>
@@ -296,7 +210,7 @@
             <label for="activeCompanySelect">🏢 কোম্পানি সিলেক্ট করুন:</label>
             <div class="comp-controls">
                 <select id="activeCompanySelect" onchange="onGlobalCompanySwitch()"></select>
-                <button type="button" id="btnManageComp" class="btn-manage-comp" onclick="toggleCompanyManager()">⚙️কোম্পানি</button>
+                <button type="button" id="btnManageComp" class="btn-manage-comp" onclick="toggleCompanyManager()">⚙️ কোম্পানি</button>
             </div>
         </div>
 
@@ -342,7 +256,7 @@
             </div>
         </div>
         <div id="singleCompanyWorkspace" style="display:none;">
-          <div class="tabs">
+            <div class="tabs">
                 <button class="tab-btn active" id="tabBtnPay" onclick="openTab('paymentTab', this)">💳 টাকা জমা</button>
                 <button class="tab-btn" id="tabBtnDo" onclick="openTab('doManagerTab', this)">📋 DO</button>
                 <button class="tab-btn" id="tabBtnDel" onclick="openTab('deliveryTab', this)">🚚 ডেলিভারি</button>
@@ -355,7 +269,77 @@
                 </select>
             </div>
 
+            <div id="paymentTab" class="panel active">
+                <h2 id="payFormTitle">কোম্পানিতে টাকা জমা — <span class="active-comp-name"></span></h2>
+                <form id="paymentForm">
+                    <input type="hidden" id="payEditId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>জমার তারিখ (দিন/মাস/বছর) *</label>
+                            <div class="date-box">
+                                <input type="text" id="payDate" readonly required>
+                                <input type="date" id="payDatePicker" onchange="syncDateInput('payDatePicker', 'payDate')">
+                            </div>
+                        </div>
+                        <div class="form-group"><label>গ্রাহকের নাম *</label><input type="text" id="payCustomer" placeholder="সুমন এন্টারপ্রাইজ / টিপু সুলতান" required></div>
+                        <div class="form-group"><label>ব্যাংকের নাম *</label><input type="text" id="payBank" placeholder="যমুনা ব্যাংক / UCB Bank" required></div>
+                        <div class="form-group"><label>ব্রাঞ্চের নাম *</label><input type="text" id="payBranch" placeholder="রংপুর টু আগ্রাবাদ" required></div>
+                        <div class="form-group"><label>একাউন্ট নম্বর</label><input type="text" id="payAccount" placeholder="0480210009644"></div>
+                        <div class="form-group"><label>পেমেন্ট মোড *</label><input type="text" id="payMethod" placeholder="ট্রান্সফার / Cash / Cheque" required></div>
+                        <div class="form-group"><label>টাকার পরিমাণ *</label><input type="number" step="0.01" id="payAmount" required></div>
+                        <div class="form-group"><label>নোট</label><input type="text" id="payNote"></div>
+                    </div>
+                    <button type="submit" class="btn-submit" id="paySubmitBtn">💰 পেমেন্ট সেভ করুন</button>
+                    <button type="button" class="btn-cancel" id="payCancelBtn" style="display:none;" onclick="resetPayForm()">বাতিল</button>
+                </form>
+            </div>
 
+            <div id="doManagerTab" class="panel">
+                <h2>📋 নতুন DO (Delivery Order) এন্ট্রি — <span class="active-comp-name"></span></h2>
+                <form id="doOrderForm" style="margin-bottom:20px; border-bottom:1px solid #e2e8f0; padding-bottom:16px;">
+                    <input type="hidden" id="doEditId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>DO তারিখ *</label>
+                            <div class="date-box">
+                                <input type="text" id="doOrderDate" readonly required>
+                                <input type="date" id="doOrderDatePicker" onchange="syncDateInput('doOrderDatePicker', 'doOrderDate')">
+                            </div>
+                        </div>
+                        <div class="form-group"><label>DO নম্বর *</label><input type="text" id="doOrderNo" placeholder="যেমন: 105" required></div>
+                        <div class="form-group" id="doSourceGroup"><label>DO উৎস *</label>
+                            <select id="doOrderSource">
+                                <option value="কোম্পানি (Factory)">কোম্পানি (Factory)</option>
+                                <option value="ডিপো (Depot)">ডিপো (Depot)</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label id="doQtyLabel">মোট DO পরিমাণ (টন) *</label><input type="number" step="0.001" id="doOrderQty" placeholder="100" required></div>
+                        <div class="form-group"><label id="doRateLabel">DO রেট (প্রতি টন) *</label><input type="number" step="0.01" id="doOrderRate" required></div>
+                        <div class="form-group"><label>নোট / বিবরণ</label><input type="text" id="doOrderNote" placeholder="ঐচ্ছিক"></div>
+                    </div>
+                    <button type="submit" class="btn-submit" id="doSubmitBtn">📌 DO সেভ করুন</button>
+                    <button type="button" class="btn-cancel" id="doCancelBtn" style="display:none;" onclick="resetDoForm()">বাতিল</button>
+                </form>
+
+                <h3 style="font-size:15.5px; color:#1e3a8a; margin-bottom:10px;">📊 চলমান DO তালিকা ও অবশিষ্ট ব্যালেন্স</h3>
+                <div class="table-responsive">
+                    <table class="ledger-table">
+                        <thead>
+                            <tr>
+                                <th>DO তারিখ ও নং</th>
+                                <th>মোট DO</th>
+                                <th>ডেলিভারি হয়েছে</th>
+                                <th>অবশিষ্ট (বাকি DO)</th>
+                                <th>রেট</th>
+                                <th>কবে কোথায় কতটুকু নেওয়া হয়েছে</th>
+                                <th class="no-print">অ্যাকশন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doTopSummary"></tbody>
+                        <tbody id="doSummaryBody"></tbody>
+                    </table>
+                </div>
+            </div>
             <div id="deliveryTab" class="panel">
                 <h2 id="delFormTitle">অর্ডার ও ডেলিভারি এন্ট্রি — <span class="active-comp-name"></span></h2>
                 <form id="deliveryForm">
@@ -368,6 +352,12 @@
                                 <input type="date" id="delDatePicker" onchange="syncDateInput('delDatePicker', 'delDate')">
                             </div>
                         </div>
+                        <div class="form-group">
+                            <label>আগের DO থেকে নিলে সিলেক্ট করুন</label>
+                            <select id="delLinkedDo" onchange="onSelectLinkedDo()">
+                                <option value="">-- সরাসরি নতুন ডেলিভারি --</option>
+                            </select>
+                        </div>
                         <div class="form-group" id="sourceTypeGroup" style="display:none;">
                             <label>ডেলিভারি উৎস (সিমেন্ট) *</label>
                             <select id="delSourceType" onchange="applyLastRate()">
@@ -375,13 +365,6 @@
                                 <option value="ডিপো (Depot)">ডিপো (Depot)</option>
                             </select>
                         </div>
-                         <div class="form-group">
-                            <label>আগের DO থেকে নিলে সিলেক্ট করুন</label>
-                            <select id="delLinkedDo" onchange="onSelectLinkedDo()">
-                                <option value="">-- সরাসরি নতুন ডেলিভারি --</option>
-                            </select>
-                        </div>
-
                         <div class="form-group"><label>O.D / NOC / PO নং (ঐচ্ছিক)</label><input type="text" id="delNoc" placeholder="OD-1025"></div>
                         <div class="form-group" id="qtyFormGroup"><label id="qtyLabel">মোট পরিমাণ (টন) *</label><input type="number" step="0.001" id="delQty" oninput="calcTotal()" required></div>
                         <div class="form-group"><label id="rateLabel">দর / রেট *</label><input type="number" step="0.01" id="delRate" oninput="calcTotal()" required></div>
@@ -440,78 +423,6 @@
                     <button type="button" class="btn-cancel" id="delCancelBtn" style="display:none;" onclick="resetDelForm()">বাতিল</button>
                 </form>
             </div>
-            <div id="paymentTab" class="panel active">
-                <h2 id="payFormTitle">কোম্পানিতে টাকা জমা — <span class="active-comp-name"></span></h2>
-                <form id="paymentForm">
-                    <input type="hidden" id="payEditId">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>জমার তারিখ (দিন/মাস/বছর) *</label>
-                            <div class="date-box">
-                                <input type="text" id="payDate" readonly required>
-                                <input type="date" id="payDatePicker" onchange="syncDateInput('payDatePicker', 'payDate')">
-                            </div>
-                        </div>
-                        <div class="form-group"><label>গ্রাহকের নাম *</label><input type="text" id="payCustomer" placeholder="সুমন এন্টারপ্রাইজ / টিপু সুলতান" required></div>
-                        <div class="form-group"><label>ব্যাংকের নাম *</label><input type="text" id="payBank" placeholder="যমুনা ব্যাংক / UCB Bank" required></div>
-                        <div class="form-group"><label>ব্রাঞ্চের নাম *</label><input type="text" id="payBranch" placeholder="রংপুর টু আগ্রাবাদ" required></div>
-                        <div class="form-group"><label>একাউন্ট নম্বর</label><input type="text" id="payAccount" placeholder="0480210009644"></div>
-                        <div class="form-group"><label>পেমেন্ট মোড *</label><input type="text" id="payMethod" placeholder="ট্রান্সফার / Cash / Cheque" required></div>
-                        <div class="form-group"><label>টাকার পরিমাণ *</label><input type="number" step="0.01" id="payAmount" required></div>
-                        <div class="form-group"><label>নোট</label><input type="text" id="payNote"></div>
-                    </div>
-                    <button type="submit" class="btn-submit" id="paySubmitBtn">💰 পেমেন্ট সেভ করুন</button>
-                    <button type="button" class="btn-cancel" id="payCancelBtn" style="display:none;" onclick="resetPayForm()">বাতিল</button>
-                </form>
-            </div>
-                        <!-- Tab: DO Order & Remaining Balance Tracker -->
-            <div id="doManagerTab" class="panel">
-                <h2>📋 নতুন DO (Delivery Order) এন্ট্রি — <span class="active-comp-name"></span></h2>
-                <form id="doOrderForm" style="margin-bottom:20px; border-bottom:1px solid #e2e8f0; padding-bottom:16px;">
-                 <input type="hidden" id="doEditId">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>DO তারিখ *</label>
-                            <div class="date-box">
-                                <input type="text" id="doOrderDate" readonly required>
-                                <input type="date" id="doOrderDatePicker" onchange="syncDateInput('doOrderDatePicker', 'doOrderDate')">
-                            </div>
-                        </div>
-                        <div class="form-group"><label>DO নম্বর *</label><input type="text" id="doOrderNo" placeholder="যেমন: DO-105" required></div>
-                      <div class="form-group" id="doSourceGroup"><label>DO উৎস *</label>
-                            <select id="doOrderSource">
-                                <option value="কোম্পানি (Factory)">কোম্পানি (Factory)</option>
-                                <option value="ডিপো (Depot)">ডিপো (Depot)</option>
-                            </select>
-                        </div>
-                        <div class="form-group"><label id="doQtyLabel">মোট DO পরিমাণ (টন) *</label><input type="number" step="0.001" id="doOrderQty" placeholder="100" required></div>
-                        <div class="form-group"><label id="doRateLabel">DO রেট (প্রতি টন) *</label><input type="number" step="0.01" id="doOrderRate" required></div>
-
-                        <div class="form-group"><label>নোট / বিবরণ</label><input type="text" id="doOrderNote" placeholder="ঐচ্ছিক"></div>
-                    </div>
-                    <button type="submit" class="btn-submit" id="doSubmitBtn">📌 DO সেভ করুন</button>
-                    <button type="button" class="btn-cancel" id="doCancelBtn" style="display:none;" onclick="resetDoForm()">বাতিল</button>
-
-                </form>
-
-                <h3 style="font-size:15.5px; color:#1e3a8a; margin-bottom:10px;">📊 চলমান DO তালিকা ও অবশিষ্ট ব্যালেন্স</h3>
-                <div class="table-responsive">
-                    <table class="ledger-table">
-                        <thead>
-                            <tr>
-                                <th>DO তারিখ ও নং</th>
-                                <th>মোট DO</th>
-                                <th>ডেলিভারি হয়েছে</th>
-                                <th>অবশিষ্ট (বাকি DO)</th>
-                                <th>রেট</th>
-                                <th>কবে কোথায় কতটুকু নেওয়া হয়েছে (বিস্তারিত)</th>
-                                <th class="no-print">অ্যাকশন</th>
-                            </tr>
-                        </thead>
-                        <tbody id="doSummaryBody"></tbody>
-                    </table>
-                </div>
-            </div>
 
             <div id="reportTab" class="panel">
                 <h2>📊 কোম্পানি ও তারিখ ভিত্তিক রিপোর্ট — <span class="active-comp-name"></span></h2>
@@ -534,12 +445,12 @@
                 </div>
                 <div class="table-responsive">
                     <table class="ledger-table">
-                        <thead><tr><th>কোম্পানি</th><th>মোট পেমেন্ট (জমা)</th><th>মোট ডেলিভারি (টাকা)</th><th>অবশিষ্ট ব্যালেন্স</th><th>মোট পরিমাণ</th></tr></thead>
+                        <thead><tr><th>কোম্পানি ও উৎস</th><th>মোট পেমেন্ট (জমা)</th><th>মোট ডেলিভারি (টাকা)</th><th>অবশিষ্ট ব্যালেন্স</th><th>মোট পরিমাণ</th></tr></thead>
+                        <tbody id="reportTopSummary"></tbody>
                         <tbody id="companyReportBody"></tbody>
                     </table>
                 </div>
             </div>
-
             <div id="nocTab" class="panel">
                 <div class="doc-controls" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
                     <div class="form-grid">
@@ -559,7 +470,7 @@
                         </div>
                         <div class="form-group"><label>চিঠির তারিখ</label><input type="text" id="nocLetterDate" oninput="generateDocs()"></div>
                     </div>
-                      <div style="margin-top:8px; display:flex; gap:15px; flex-wrap:wrap;">
+                    <div style="margin-top:8px; display:flex; gap:15px; flex-wrap:wrap;">
                         <div>
                             <label style="font-size:12px; font-weight:bold;">🖋️ ডিলারের সিল ও স্বাক্ষর:</label>
                             <input type="file" accept="image/*" onchange="loadSignature(event, 'sumon_dealer_sig')" style="font-size:12px;">
@@ -570,50 +481,50 @@
                         </div>
                     </div>
                     <button type="button" class="btn-submit" style="background:#0f172a; margin-right:6px;" onclick="toggleDocPreview('nocPreviewWrap')">👁️ প্রিভিউ দেখুন / লুকান</button>
-
                     <button class="btn-submit" style="background:#1e3a8a;" onclick="printDoc('print-noc')">🖨️ অনাপত্তিপত্র (NOC) প্রিন্ট / PDF</button>
                 </div>
 
-               <div id="nocPreviewWrap" class="a4-preview-wrapper"><div class="a4-page">
-                    <div style="margin-bottom:14px;">তারিখ- <span id="outNocDate"></span></div>
-                    <div style="margin-bottom:14px; white-space:pre-line;">বরাবর
+                <div id="nocPreviewWrap" class="a4-preview-wrapper">
+                    <div class="a4-page">
+                        <div style="margin-bottom:14px;">তারিখ- <span id="outNocDate"></span></div>
+                        <div style="margin-bottom:14px; white-space:pre-line;">বরাবর
 পরিচালক (সেলস এন্ড মার্কেটিং)
 <span class="cFull">কেএসআরএম স্টিল প্ল্যান্ট লিমিটেড</span>
 আগ্রাবাদ, চট্টগ্রাম / ঢাকা, বাংলাদেশ।</div>
-                    <div style="font-weight:bold; margin-bottom:14px;">বিষয়ঃ পণ্য বিক্রয়ের বিপরীতে টাকা জমাদান প্রসঙ্গে অনাপত্তিপত্র।</div>
-                    <div style="text-align:justify; margin-bottom:14px;">
-                        জনাব<br>বিনীত নিবেদন এই যে, আমি <strong>মো: মেহেমুদ হাসান</strong> <span class="cShort">কেএসআরএম</span> এর একজন ডিলার। আমি নিম্নে উল্লেখিত গ্রাহক এর নিকট <span class="cCode">KSRM রড</span> বিক্রয় করি। গ্রাহক/ তার পক্ষে পে অর্ডার/ ব্যাংক ড্রাফ্ট/ চেক অথবা ক্যাশ এর মাধ্যমে <span class="cFull">কেএসআরএম স্টিল প্ল্যান্ট লিমিটেড</span> এর নিম্নে উল্লেখিত ব্যাংক হিসাব নম্বরে পণ্য ক্রয়ের বিপরীতে মূল্য / টাকা জমা করেন।
-                    </div>
-                    <div style="font-weight:bold;">ডিলার এর তথ্যঃ-</div>
-                    <table>
-                        <thead><tr><th>ডিলারের নাম</th><th>স্বত্বাধিকারীর নাম</th><th>কোড নম্বর</th></tr></thead>
-                        <tbody><tr><td>মেসার্স সুমন এন্টারপ্রাইজ</td><td>মো: মেহেমুদ হাসান</td><td>৭৭৮১২</td></tr></tbody>
-                    </table>
-                    <div style="font-weight:bold;">গ্রাহকের ব্যাংক লেনদেন এর তথ্যঃ-</div>
-                    <table>
-                        <thead><tr><th>গ্রাহকের নাম</th><th>ব্যাংক এর নাম</th><th>ব্রাঞ্চ এর নাম</th><th>একাউন্ট নম্বর</th><th>পেমেন্ট মোড</th><th>টাকার পরিমান</th><th>তারিখ</th></tr></thead>
-                        <tbody id="nocAutoTableBody"></tbody>
-                    </table>
-                    <div style="text-align:justify; margin-top:12px;">ভবিষ্যতে উক্ত লেন-দেন বিষয়ক সকল দায়বদ্ধতা আমি/ডিলার বহন করব এবং এ বিষয়ে <span class="cFull">কেএসআরএম স্টিল প্ল্যান্ট লিমিটেড</span> কোম্পানীর উপর কোন ধরনের দায় বর্তাবে না।</div>
-                    <div style="margin-top:12px;">ধন্যবাদান্তে</div>
-                    <div class="sig-row">
-                        <div style="width:31%; text-align:center;">
-                            <img class="dealer-sig-preview" src="" style="max-height:50px; max-width:140px; display:none; margin:0 auto;">
-                            <div class="sig-spacer" style="height:40px;"></div>
-                            <div style="border-top: 1px dotted #000; padding-top: 5px;">সংশ্লিষ্ট ডিলার এর সিল ও স্বাক্ষর</div>
+                        <div style="font-weight:bold; margin-bottom:14px;">বিষয়ঃ পণ্য বিক্রয়ের বিপরীতে টাকা জমাদান প্রসঙ্গে অনাপত্তিপত্র।</div>
+                        <div style="text-align:justify; margin-bottom:14px;">
+                            জনাব<br>বিনীত নিবেদন এই যে, আমি <strong>মো: মেহেমুদ হাসান</strong> <span class="cShort">কেএসআরএম</span> এর একজন ডিলার। আমি নিম্নে উল্লেখিত গ্রাহক এর নিকট <span class="cCode">KSRM রড</span> বিক্রয় করি। গ্রাহক/ তার পক্ষে পে অর্ডার/ ব্যাংক ড্রাফ্ট/ চেক অথবা ক্যাশ এর মাধ্যমে <span class="cFull">কেএসআরএম স্টিল প্ল্যান্ট লিমিটেড</span> এর নিম্নে উল্লেখিত ব্যাংক হিসাব নম্বরে পণ্য ক্রয়ের বিপরীতে মূল্য / টাকা জমা করেন।
                         </div>
-                        <div style="width:31%; text-align:center;">
-                        <img class="officer-sig-preview" src="" style="max-height:50px; max-width:140px; display:none; margin:0 auto;">
-                        <div class="officer-sig-spacer" style="height:40px;"></div>
-                        <div style="border-top: 1px dotted #000; padding-top: 5px;">সেলস্ অফিসারের স্বাক্ষর</div>
+                        <div style="font-weight:bold;">ডিলার এর তথ্যঃ-</div>
+                        <table>
+                            <thead><tr><th>ডিলারের নাম</th><th>স্বত্বাধিকারীর নাম</th><th>কোড নম্বর</th></tr></thead>
+                            <tbody><tr><td>মেসার্স সুমন এন্টারপ্রাইজ</td><td>মো: মেহেমুদ হাসান</td><td>৭৭৮১২</td></tr></tbody>
+                        </table>
+                        <div style="font-weight:bold;">গ্রাহকের ব্যাংক লেনদেন এর তথ্যঃ-</div>
+                        <table>
+                            <thead><tr><th>গ্রাহকের নাম</th><th>ব্যাংক এর নাম</th><th>ব্রাঞ্চ এর নাম</th><th>একাউন্ট নম্বর</th><th>পেমেন্ট মোড</th><th>টাকার পরিমান</th><th>তারিখ</th></tr></thead>
+                            <tbody id="nocAutoTableBody"></tbody>
+                        </table>
+                        <div style="text-align:justify; margin-top:12px;">ভবিষ্যতে উক্ত লেন-দেন বিষয়ক সকল দায়বদ্ধতা আমি/ডিলার বহন করব এবং এ বিষয়ে <span class="cFull">কেএসআরএম স্টিল প্ল্যান্ট লিমিটেড</span> কোম্পানীর উপর কোন ধরনের দায় বর্তাবে না।</div>
+                        <div style="margin-top:12px;">ধন্যবাদান্তে</div>
+                        <div class="sig-row">
+                            <div style="width:31%; text-align:center;">
+                                <img class="dealer-sig-preview" src="" style="max-height:50px; max-width:140px; display:none; margin:0 auto;">
+                                <div class="sig-spacer" style="height:40px;"></div>
+                                <div style="border-top: 1px dotted #000; padding-top: 5px;">সংশ্লিষ্ট ডিলার এর সিল ও স্বাক্ষর</div>
+                            </div>
+                            <div style="width:31%; text-align:center;">
+                                <img class="officer-sig-preview" src="" style="max-height:50px; max-width:140px; display:none; margin:0 auto;">
+                                <div class="officer-sig-spacer" style="height:40px;"></div>
+                                <div style="border-top: 1px dotted #000; padding-top: 5px;">সেলস্ অফিসারের স্বাক্ষর</div>
+                            </div>
+                            <div style="width:31%; text-align:center;"><div style="height:40px;"></div><div style="border-top: 1px dotted #000; padding-top: 5px;">ইনচার্জ এর স্বাক্ষর</div></div>
+                        </div>
+                        <div class="sig-bottom"><span>ডিলার অপারেশন এর স্বাক্ষর</span></div>
                     </div>
-
-                        <div style="width:31%; text-align:center;"><div style="height:40px;"></div><div style="border-top: 1px dotted #000; padding-top: 5px;">ইনচার্জ এর স্বাক্ষর</div></div>
-                    </div>
-                    <div class="sig-bottom"><span>ডিলার অপারেশন এর স্বাক্ষর</span></div>
                 </div>
             </div>
-         </div>
+
             <div id="poTab" class="panel">
                 <div class="doc-controls" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
                     <div class="form-grid">
@@ -626,12 +537,10 @@
                         </div>
                         <div class="form-group"><label>সূত্র নং (ঐচ্ছিক)</label><input type="text" id="poRefNo" oninput="generateDocs()"></div>
                     </div>
-                 <button type="button" class="btn-submit" style="background:#0f172a; margin-right:6px;" onclick="toggleDocPreview('poPreviewWrap')">👁️ প্রিভিউ দেখুন / লুকান</button>
-
+                    <button type="button" class="btn-submit" style="background:#0f172a; margin-right:6px;" onclick="toggleDocPreview('poPreviewWrap')">👁️ প্রিভিউ দেখুন / লুকান</button>
                     <button class="btn-submit" style="background:#1e3a8a;" onclick="printDoc('print-po')">🖨️ Purchase Order (PO) প্রিন্ট / PDF</button>
                 </div>
-              <div id="poPreviewWrap" class="a4-preview-wrapper"><div id="poPagesContainer"></div></div>
-
+                <div id="poPreviewWrap" class="a4-preview-wrapper"><div id="poPagesContainer"></div></div>
             </div>
 
             <div id="truckTab" class="panel">
@@ -645,19 +554,17 @@
                             </div>
                         </div>
                     </div>
-                  <button type="button" class="btn-submit" style="background:#0f172a; margin-right:6px;" onclick="toggleDocPreview('truckPreviewWrap')">👁️ প্রিভিউ দেখুন / লুকান</button>
-
+                    <button type="button" class="btn-submit" style="background:#0f172a; margin-right:6px;" onclick="toggleDocPreview('truckPreviewWrap')">👁️ প্রিভিউ দেখুন / লুকান</button>
                     <button class="btn-submit" style="background:#1e3a8a;" onclick="printDoc('print-truck')">🖨️ পণ্য সরবরাহ (ট্রাক চিঠি) প্রিন্ট / PDF</button>
                 </div>
-              <div id="truckPreviewWrap" class="a4-preview-wrapper"><div id="truckPagesContainer"></div></div>
-
+                <div id="truckPreviewWrap" class="a4-preview-wrapper"><div id="truckPagesContainer"></div></div>
             </div>
 
             <div id="ledgerSection" class="card" style="border-top: none;">
                 <h2 style="font-size: 17px; margin-bottom: 12px; color: var(--primary);">📊 হিসাবের তালিকা — <span class="active-comp-name"></span></h2>
                 <div class="filter-bar">
-                    <input type="text" id="searchBox" onkeyup="renderTable()" placeholder="🔍 গ্রাহক, সাইট, O.D/NOC, ট্রাক...">
-                                        <div class="date-box" style="width:130px;">
+                    <input type="text" id="searchBox" onkeyup="renderTable()" placeholder="🔍 গ্রাহক, সাইট, DO, ডিপো, ব্যাংক...">
+                    <div class="date-box" style="width:130px;">
                         <input type="text" id="filterFromText" placeholder="📅 তারিখ থেকে" readonly>
                         <input type="date" id="filterFromPicker" onchange="syncDateInput('filterFromPicker', 'filterFromText'); renderTable();">
                     </div>
@@ -666,14 +573,12 @@
                         <input type="date" id="filterToPicker" onchange="syncDateInput('filterToPicker', 'filterToText'); renderTable();">
                     </div>
                     <button type="button" onclick="clearDateFilter()" style="padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; background:white; cursor:pointer; font-size:12px;">সব তারিখ</button>
-
                     <select id="filterSite" onchange="renderTable()"><option value="ALL">সব ডেলিভারি সাইট</option></select>
-                       <select id="filterSource" onchange="renderTable()">
+                    <select id="filterSource" onchange="renderTable()">
                         <option value="ALL">সব উৎস (Factory/Depot)</option>
                         <option value="কোম্পানি">শুধু কোম্পানি (Factory)</option>
                         <option value="ডিপো">শুধু ডিপো (Depot)</option>
                     </select>
-
                     <select id="filterType" onchange="renderTable()">
                         <option value="ALL">সব লেনদেন</option>
                         <option value="DELIVERY">শুধু অর্ডার/ডেলিভারি</option>
@@ -689,6 +594,7 @@
                                 <th>ট্রাক ও ড্রাইভার</th><th>গাড়ি ভাড়া</th><th>জমা (+)</th><th>মালের দাম (-)</th><th class="no-print">অ্যাকশন</th>
                             </tr>
                         </thead>
+                        <tbody id="ledgerTopSummary"></tbody>
                         <tbody id="ledgerBody"></tbody>
                     </table>
                 </div>
@@ -696,9 +602,10 @@
         </div>
     </div>
 </div>
+
 <script>
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwjluhNBOdBDjylytog2kenR1xDW_3uqDYTgD-Cd9UHeLl33rl5OG15JJsmM28KsSIk4w/exec";
-    const ADMIN_PASSWORD = "Sumon@1981";
+    const ADMIN_PASSWORD = "admin123";
     const DELETE_PASSWORD = "9999";
 
     const DEFAULT_COMPANIES = [
@@ -714,15 +621,15 @@
 
     function toDMY(iso) {
         if (!iso) return '';
-        if (iso.includes('/')) return iso;
+        if (String(iso).includes('/')) return iso;
         const p = String(iso).slice(0, 10).split('-');
         return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
     }
 
     function toISO(dmy) {
         if (!dmy) return '';
-        if (dmy.includes('-')) return dmy;
-        const p = dmy.trim().split('/');
+        if (String(dmy).includes('-')) return dmy;
+        const p = String(dmy).trim().split('/');
         return p.length === 3 ? `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}` : dmy;
     }
 
@@ -731,7 +638,7 @@
         if (val) document.getElementById(textId).value = toDMY(val);
     }
 
-       function clearDateFilter() {
+    function clearDateFilter() {
         document.getElementById('filterFromPicker').value = '';
         document.getElementById('filterFromText').value = '';
         document.getElementById('filterToPicker').value = '';
@@ -739,21 +646,19 @@
         renderTable();
     }
 
-
     const todayISO = new Date().toLocaleDateString('en-CA');
     const todayDMY = toDMY(todayISO);
 
     [
-        ['delDatePicker', 'delDate'], ['payDatePicker', 'payDate'],
+        ['delDatePicker', 'delDate'], ['payDatePicker', 'payDate'], ['doOrderDatePicker', 'doOrderDate'],
         ['nocFromPicker', 'nocFromDate'], ['nocToPicker', 'nocToDate'],
         ['poDatePicker', 'poDateSelect'], ['trDatePicker', 'trDateSelect'],
         ['repFromPicker', 'repFromDate'], ['repToPicker', 'repToDate']
     ].forEach(([pk, tx]) => {
-        document.getElementById(pk).value = todayISO;
-        document.getElementById(tx).value = todayDMY;
+        if (document.getElementById(pk)) document.getElementById(pk).value = todayISO;
+        if (document.getElementById(tx)) document.getElementById(tx).value = todayDMY;
     });
-    document.getElementById('nocLetterDate').value = todayDMY + 'ইং';
-
+    if (document.getElementById('nocLetterDate')) document.getElementById('nocLetterDate').value = todayDMY + 'ইং';
     function refreshCompanyDropdowns() {
         const loginSel = document.getElementById('loginUserSelect');
         loginSel.innerHTML = `<option value="">-- ইউজার সিলেক্ট করুন --</option><option value="ADMIN">👑 মালিক / অ্যাডমিন (সব কোম্পানি)</option>`;
@@ -770,19 +675,20 @@
         renderCompanyManagerList();
     }
     refreshCompanyDropdowns();
-    // Check URL Parameter (?user=ksrm, ?user=crown, ?user=admin etc.)
+
     const urlParams = new URLSearchParams(window.location.search);
     const directUserParam = (urlParams.get('user') || '').trim().toLowerCase();
 
     function applyDirectLoginLink() {
         const loginSel = document.getElementById('loginUserSelect');
         const banner = document.getElementById('directUserBanner');
+        if (!loginSel || !banner) return;
+
         if (!directUserParam) {
             loginSel.style.display = 'block';
             banner.style.display = 'none';
             return;
         }
-
         if (directUserParam === 'admin') {
             loginSel.value = 'ADMIN';
             loginSel.style.display = 'none';
@@ -790,12 +696,10 @@
             banner.innerText = '👑 মালিক / অ্যাডমিন লগইন';
             return;
         }
-
         const matchedComp = companies.find(c =>
             c.name.toLowerCase().replace(/\s+/g, '') === directUserParam.replace(/\s+/g, '') ||
             c.name.toLowerCase().includes(directUserParam)
         );
-
         if (matchedComp) {
             loginSel.value = matchedComp.name;
             loginSel.style.display = 'none';
@@ -804,7 +708,7 @@
         }
     }
     applyDirectLoginLink();
-        // Generate unique PWA Manifest per user (?user=admin, ?user=ksrm, etc.)
+
     function setupDynamicUserManifest() {
         const u = directUserParam || 'portal';
         let appTitle = 'মেসার্স সুমন এন্টারপ্রাইজ';
@@ -845,27 +749,13 @@
         };
 
         const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-        const manifestURL = URL.createObjectURL(blob);
         const linkEl = document.getElementById('dynamicManifest');
-        if (linkEl) linkEl.setAttribute('href', manifestURL);
+        if (linkEl) linkEl.setAttribute('href', URL.createObjectURL(blob));
     }
     setupDynamicUserManifest();
 
-
-    function handleLogin() {
-        const user = document.getElementById('loginUserSelect').value;
-        const pass = document.getElementById('loginPassword').value;
-        if (!user) return alert("ইউজার সিলেক্ট করুন!");
-
-        if (user === "ADMIN") {
-            if (pass !== ADMIN_PASSWORD) return alert("ভুল পাসওয়ার্ড!");
-        } else {
-            const compObj = companies.find(c => c.name === user);
-            if (!compObj || compObj.pass !== pass) return alert("ভুল পাসওয়ার্ড!");
-        }
-
+    function activateWorkspaceForUser(user) {
         currentUser = user;
-        localStorage.setItem('sumon_logged_in_user', user);
         document.getElementById('loginScreen').style.display = 'none';
         document.getElementById('appSection').style.display = 'block';
         document.getElementById('loggedUserBadge').innerText = user === "ADMIN" ? "👑 অ্যাডমিন" : `🏢 ${user}`;
@@ -885,38 +775,22 @@
         onGlobalCompanySwitch();
         syncFromGoogleDrive(false);
     }
-    // Auto-restore login session on page refresh or app reopen
-    function restoreSavedSession() {
-        const savedUser = localStorage.getItem('sumon_logged_in_user');
-        if (!savedUser) return;
 
-        // If URL has ?user=..., ensure saved session matches it
-        if (directUserParam) {
-            if (directUserParam === 'admin' && savedUser !== 'ADMIN') return;
-            if (directUserParam !== 'admin' && !savedUser.toLowerCase().includes(directUserParam)) return;
-        }
+    function handleLogin() {
+        const user = document.getElementById('loginUserSelect').value;
+        const pass = document.getElementById('loginPassword').value;
+        if (!user) return alert("ইউজার সিলেক্ট করুন!");
 
-        currentUser = savedUser;
-        document.getElementById('loginScreen').style.display = 'none';
-        document.getElementById('appSection').style.display = 'block';
-        document.getElementById('loggedUserBadge').innerText = savedUser === "ADMIN" ? "👑 অ্যাডমিন" : `🏢 ${savedUser}`;
-
-        const globalSel = document.getElementById('activeCompanySelect');
-        if (currentUser !== "ADMIN") {
-            globalSel.value = currentUser;
-            globalSel.disabled = true;
-            document.getElementById('btnManageComp').style.display = 'none';
+        if (user === "ADMIN") {
+            if (pass !== ADMIN_PASSWORD) return alert("ভুল পাসওয়ার্ড!");
         } else {
-            globalSel.value = "ALL";
-            globalSel.disabled = false;
-            document.getElementById('btnManageComp').style.display = 'inline-block';
+            const compObj = companies.find(c => c.name === user);
+            if (!compObj || compObj.pass !== pass) return alert("ভুল পাসওয়ার্ড!");
         }
-
-        applySavedSignature();
-        onGlobalCompanySwitch();
-        syncFromGoogleDrive(false);
+        localStorage.setItem('sumon_logged_in_user', user);
+        activateWorkspaceForUser(user);
     }
-  
+
     function logout() {
         currentUser = null;
         localStorage.removeItem('sumon_logged_in_user');
@@ -984,9 +858,7 @@
     async function deleteCompanyItem(index) {
         const comp = companies[index];
         const hasEntries = records.some(r => r.company.toLowerCase() === comp.name.toLowerCase());
-        if (hasEntries) {
-            return alert(`❌ "${comp.name}" কোম্পানিতে ডাটা এন্ট্রি আছে! এটি ডিলিট করা যাবে না, তবে এডিট করতে পারবেন।`);
-        }
+        if (hasEntries) return alert(`❌ "${comp.name}" কোম্পানিতে ডাটা এন্ট্রি আছে! ডিলিট করা যাবে না।`);
         if (!confirm(`আপনি কি "${comp.name}" কোম্পানিটি মুছে ফেলতে চান?`)) return;
         companies.splice(index, 1);
         localStorage.setItem('sumon_companies', JSON.stringify(companies));
@@ -1001,7 +873,7 @@
         companies.forEach((c, idx) => {
             const hasEntries = records.some(r => r.company.toLowerCase() === c.name.toLowerCase());
             const delBtn = hasEntries
-                ? `<span style="color:#64748b; font-size:11px;">🔒 ডাটা আছে (ডিলিট বন্ধ)</span>`
+                ? `<span style="color:#64748b; font-size:11px;">🔒 ডাটা আছে</span>`
                 : `<button type="button" class="btn-del" onclick="deleteCompanyItem(${idx})">ডিলিট</button>`;
             tbody.innerHTML += `
                 <tr>
@@ -1040,58 +912,12 @@
             }));
             localStorage.setItem('sumon_cloud_cache', JSON.stringify(records));
 
-                if (payload.companies && payload.companies.length > 0) {
+            if (payload.companies && payload.companies.length > 0) {
                 companies = payload.companies;
                 localStorage.setItem('sumon_companies', JSON.stringify(companies));
                 refreshCompanyDropdowns();
                 applyDirectLoginLink();
-                  // Generate unique PWA Manifest per user (?user=admin, ?user=ksrm, etc.)
-    function setupDynamicUserManifest() {
-        const u = directUserParam || 'portal';
-        let appTitle = 'মেসার্স সুমন এন্টারপ্রাইজ';
-        let shortTitle = 'সুমন এন্টারপ্রাইজ';
-
-        if (u === 'admin') {
-            appTitle = 'সুমন এন্টারপ্রাইজ (Admin)';
-            shortTitle = 'Sumon Admin';
-        } else if (u !== 'portal') {
-            const matched = companies.find(c =>
-                c.name.toLowerCase().replace(/\s+/g, '') === u.replace(/\s+/g, '') ||
-                c.name.toLowerCase().includes(u)
-            );
-            if (matched) {
-                appTitle = `${matched.name} - সুমন এন্টারপ্রাইজ`;
-                shortTitle = matched.name;
-            }
-        }
-
-        const baseUrl = window.location.origin + window.location.pathname;
-        const fullStartUrl = directUserParam ? `${baseUrl}?user=${encodeURIComponent(directUserParam)}` : baseUrl;
-        const iconUrl = `${window.location.origin}/sumonenterprise/logo.png`;
-
-        const manifestObj = {
-            id: fullStartUrl,
-            name: appTitle,
-            short_name: shortTitle,
-            start_url: fullStartUrl,
-            scope: baseUrl,
-            display: "standalone",
-            orientation: "portrait",
-            background_color: "#1e3a8a",
-            theme_color: "#1e3a8a",
-            icons: [
-                { src: iconUrl, sizes: "192x192", type: "image/png", purpose: "any" },
-                { src: iconUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-            ]
-        };
-
-        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-        const manifestURL = URL.createObjectURL(blob);
-        const linkEl = document.getElementById('dynamicManifest');
-        if (linkEl) linkEl.setAttribute('href', manifestURL);
-    }
-    setupDynamicUserManifest();
-      
+                setupDynamicUserManifest();
             }
 
             renderCompanyManagerList();
@@ -1122,7 +948,7 @@
         const src = isCement ? document.getElementById('delSourceType').value : 'কোম্পানি';
         const rateKey = `${comp}_${src}`;
 
-                const savedRates = JSON.parse(localStorage.getItem('sumon_last_rates')) || {};
+        const savedRates = JSON.parse(localStorage.getItem('sumon_last_rates')) || {};
         const doRateInp = document.getElementById('doOrderRate');
 
         if (savedRates[rateKey]) {
@@ -1148,6 +974,7 @@
             if (doRateInp && !document.getElementById('doEditId').value) doRateInp.value = '';
             calcTotal();
         }
+    }
 
     function onGlobalCompanySwitch() {
         const comp = document.getElementById('activeCompanySelect').value;
@@ -1165,20 +992,21 @@
         const isCement = cType.includes('সিমেন্ট');
 
         document.querySelectorAll('.active-comp-name').forEach(el => el.innerText = comp);
-         const isKSRM = comp.toLowerCase().includes('ksrm');
+
+        const isKSRM = comp.toLowerCase().includes('ksrm');
         document.querySelectorAll('.ksrm-only-opt').forEach(opt => {
             opt.style.display = isKSRM ? 'block' : 'none';
         });
         const activeTabEl = Array.from(document.querySelectorAll('#singleCompanyWorkspace .panel')).find(p => p.style.display === 'block');
         if (!isKSRM && activeTabEl && ['nocTab', 'poTab', 'truckTab'].includes(activeTabEl.id)) {
-            openTab('deliveryTab', document.getElementById('tabBtnDel'));
+            openTab('paymentTab', document.getElementById('tabBtnPay'));
         }
 
         document.getElementById('qtyLabel').innerText = isCement ? 'মোট পরিমাণ (ব্যাগ) *' : 'মোট পরিমাণ (টন) *';
         document.getElementById('rateLabel').innerText = isCement ? 'দর / রেট (প্রতি ব্যাগ) *' : 'দর / রেট (প্রতি টন) *';
         document.getElementById('sourceTypeGroup').style.display = isCement ? 'flex' : 'none';
         document.getElementById('rodLoadSection').style.display = isCement ? 'none' : 'grid';
-        
+
         const qtyGroup = document.getElementById('qtyFormGroup');
         if (qtyGroup) qtyGroup.style.display = isCement ? 'flex' : 'none';
 
@@ -1202,7 +1030,6 @@
         applyLastRate();
         renderTable();
         renderCompanyReport();
-        // generateDocs();
     }
 
     function toggleCementTruckInfo() {
@@ -1219,12 +1046,8 @@
             let cPay = 0, cDel = 0, cQty = 0;
             records.forEach(r => {
                 if (r.company.toLowerCase() === c.name.toLowerCase()) {
-                 if (r.type === 'PAYMENT') cPay += r.amount;
-                else if (r.type === 'DELIVERY') { cDel += r.amount; cQty += r.qty; }
-
-                if (r.type === 'PAYMENT') cPay += r.amount;
-                else if (r.type === 'DELIVERY') { cDel += r.amount; cQty += r.qty; }
-
+                    if (r.type === 'PAYMENT') cPay += r.amount;
+                    else if (r.type === 'DELIVERY') { cDel += r.amount; cQty += r.qty; }
                 }
             });
             grandPay += cPay;
@@ -1252,7 +1075,7 @@
         balEl.style.color = grandBal >= 0 ? '#16a34a' : '#dc2626';
     }
     async function pushToCloud(action, record) {
-        if ((action === "ADD" || action === "UPDATE") && record.type === "DELIVERY" && record.rate > 0) {
+        if ((action === "ADD" || action === "UPDATE") && (record.type === "DELIVERY" || record.type === "DO_ORDER") && record.rate > 0) {
             const savedRates = JSON.parse(localStorage.getItem('sumon_last_rates')) || {};
             const src = record.sourceType || 'কোম্পানি';
             savedRates[`${record.company}_${src}`] = record.rate;
@@ -1315,17 +1138,11 @@
             let obj = {};
             document.querySelectorAll(cls).forEach(inp => {
                 const v = parseFloat(inp.value);
-                if (!isNaN(v) && v > 0) {
-                    obj[inp.getAttribute('data-sz')] = v;
-                }
+                if (!isNaN(v) && v > 0) obj[inp.getAttribute('data-sz')] = v;
             });
             return obj;
         };
-        return {
-            load1: readBox('.l1-sz'),
-            load2: readBox('.l2-sz'),
-            load3: readBox('.l3-sz')
-        };
+        return { load1: readBox('.l1-sz'), load2: readBox('.l2-sz'), load3: readBox('.l3-sz') };
     }
 
     document.getElementById('deliveryForm').addEventListener('submit', async function(e) {
@@ -1334,9 +1151,8 @@
         const editId = document.getElementById('delEditId').value;
         const cType = getCompanyType(comp);
         const isCement = cType.includes('সিমেন্ট');
-               const loadsObj = getLoadsObject();
+        const loadsObj = getLoadsObject();
 
-        // Strict DO Balance Validation
         const typedNoc = document.getElementById('delNoc').value.trim();
         const inputQty = parseFloat(document.getElementById('delQty').value) || 0;
         if (typedNoc) {
@@ -1368,9 +1184,9 @@
             company: comp,
             product: cType,
             sourceType: isCement ? document.getElementById('delSourceType').value : 'কোম্পানি',
-            noc: document.getElementById('delNoc').value.trim(),
+            noc: typedNoc,
             status: 'Complete',
-            qty: parseFloat(document.getElementById('delQty').value),
+            qty: inputQty,
             rate: parseFloat(document.getElementById('delRate').value),
             amount: parseFloat(document.getElementById('delTotalAmount').value),
             truck: document.getElementById('truckNo').value.trim(),
@@ -1407,7 +1223,7 @@
         alert('পেমেন্ট সেভ হয়েছে!');
     });
 
-       function renderCompanyReport() {
+    function renderCompanyReport() {
         const tbody = document.getElementById('companyReportBody');
         const fromISO = toISO(document.getElementById('repFromDate').value);
         const toISODate = toISO(document.getElementById('repToDate').value);
@@ -1423,7 +1239,7 @@
             if (toISODate && r.date > toISODate) return;
             if (r.type === 'PAYMENT') {
                 pay += r.amount;
-             } else if (r.type === 'DELIVERY') {
+            } else if (r.type === 'DELIVERY') {
                 del += r.amount;
                 qty += r.qty;
                 if ((r.sourceType || '').includes('ডিপো')) {
@@ -1437,7 +1253,7 @@
         const bal = pay - del;
         const isCem = getCompanyType(comp).includes('সিমেন্ট');
         const unit = isCem ? 'ব্যাগ' : 'টন';
-        const fmt = (v) => isCem ? v : v.toFixed(3);
+        const fmt = (v) => isCem ? v : Number(v).toFixed(3);
 
         let breakdownHtml = '';
         if (isCem && (facQty > 0 || depQty > 0)) {
@@ -1445,6 +1261,13 @@
         }
 
         tbody.innerHTML = `
+            <tr style="background:#eff6ff; font-weight:bold; color:#1e3a8a;">
+                <td>📌 সর্বমোট (${comp})</td>
+                <td style="color:green;">৳ ${pay.toLocaleString()}</td>
+                <td style="color:#c2410c;">৳ ${del.toLocaleString()}</td>
+                <td style="color:${bal>=0?'#16a34a':'#dc2626'};">৳ ${bal.toLocaleString()}</td>
+                <td>${fmt(qty)} ${unit}</td>
+            </tr>
             <tr>
                 <td><strong>${comp}</strong>${breakdownHtml}</td>
                 <td style="color:green; font-weight:bold;">৳ ${pay.toLocaleString()}</td>
@@ -1453,8 +1276,7 @@
                 <td><strong>${fmt(qty)} ${unit}</strong></td>
             </tr>`;
     }
-
-        function buildLoadRows(sizeObj, minRows) {
+    function buildLoadRows(sizeObj, minRows) {
         let html = '', sum = 0, count = 0;
         const order = ["08 mm", "10 mm", "12 mm", "16 mm", "20 mm", "25 mm", "General"];
         order.forEach(sz => {
@@ -1529,11 +1351,11 @@
         return pages;
     }
 
-
     function generateDocs() {
         const comp = document.getElementById('activeCompanySelect').value;
         if (comp === "ALL") return;
         const isCem = getCompanyType(comp).includes('সিমেন্ট');
+
         const DEFAULT_DEALER_SIG = "./dealer%20sign.jpg";
         const DEFAULT_OFFICER_SIG = "./officer-sign.jpg";
         const sig = localStorage.getItem('sumon_dealer_sig') || DEFAULT_DEALER_SIG;
@@ -1601,7 +1423,7 @@
                     </div>
                     <div style="margin-top:25px; font-weight:bold;">As per ${comp}.</div>
                     <div style="display:flex; justify-content:space-between; margin-top:45px;">
-                        <div>${officerSigHtml}<div style="border-top:1px dotted #000; padding-top:4px; font-weight:bold;">Md. Zaminul Islam</div><div>Rangpur- 2<br>KG- 8624</div></div>
+                        <div style="text-align:center;">${officerSigHtml}<div style="border-top:1px dotted #000; padding-top:4px; font-weight:bold;">Md. Zaminul Islam</div><div>Rangpur- 2<br>KG- 8624</div></div>
                         <div style="text-align:center;">
                             ${sigImgHtml}
                             <div style="border-top:1px dotted #000; padding-top:4px; font-weight:bold;">মোঃ মেহেমদ হাসান</div>
@@ -1667,7 +1489,7 @@
                         <strong>বি.দ্রঃ</strong> আমি নিম্ন স্বাক্ষরকারী মো: মেহেমুদ হাসান , স্বত্বাধিকারি/ব্যবস্থাপক মেসার্স সুমন এন্টারপ্রাইজ এই মর্মে প্রত্যায়ন করছি যে পণ্য ট্রাকে লোড হবার পর ডেলিভারি পয়েন্টে পৌছা পর্যন্ত এর সকল প্রকার দায় দায়িত্ব আমি নিজে বহন করবো।
                     </div>
                     <div style="display:flex; justify-content:space-between; margin-top:40px;">
-                        <div>${officerSigHtml}<div style="border-top:1px dotted #000; padding-top:4px;">(কোম্পানি প্রতিনিধির নাম ও স্বাক্ষর)<br>ফোন নং: 01332523444</div></div>
+                        <div style="text-align:center;">${officerSigHtml}<div style="border-top:1px dotted #000; padding-top:4px;">(কোম্পানি প্রতিনিধির নাম ও স্বাক্ষর)<br>ফোন নং: 01332523444</div></div>
                         <div style="text-align:center;">
                             ${sigImgHtml}
                             <div style="border-top:1px dotted #000; padding-top:4px;">(স্বত্বাধিকারির স্বাক্ষর ও সিল)<br>ফোন নং: ০১৭১৩-২১৯৬৩৫</div>
@@ -1677,19 +1499,14 @@
         });
     }
 
-       function openTab(tabId, btn) {
+    function openTab(tabId, btn) {
         document.querySelectorAll('#singleCompanyWorkspace .panel').forEach(p => p.style.display = 'none');
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.getElementById('moreTabsSelect').value = '';
         document.getElementById(tabId).style.display = 'block';
         if (btn) btn.classList.add('active');
-        
-        // Only run heavy document generator when opening NOC, PO, or Truck tab
-        if (['nocTab', 'poTab', 'truckTab'].includes(tabId)) {
-            generateDocs();
-        }
+        if (['nocTab', 'poTab', 'truckTab'].includes(tabId)) generateDocs();
     }
-
 
     function openDropdownTab(sel) {
         const tabId = sel.value;
@@ -1698,15 +1515,22 @@
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.getElementById(tabId).style.display = 'block';
         if (tabId === 'reportTab') renderCompanyReport();
+        if (['nocTab', 'poTab', 'truckTab'].includes(tabId)) generateDocs();
+    }
+
+    function toggleDocPreview(wrapId) {
+        const el = document.getElementById(wrapId);
+        if (!el) return;
+        el.classList.toggle('show-preview');
         generateDocs();
     }
-   
+
     function printDoc(modeClass) {
         document.body.className = modeClass;
         window.print();
     }
 
-        function loadSignature(event, storageKey) {
+    function loadSignature(event, storageKey) {
         const file = event.target.files[0];
         if (!file) return;
         const reader = new FileReader();
@@ -1718,20 +1542,16 @@
         reader.readAsDataURL(file);
     }
 
-       function applySavedSignature() {
-        const sig = localStorage.getItem('sumon_dealer_sig') || "./dealer-sign.jpg";
+    function applySavedSignature() {
+        const sig = localStorage.getItem('sumon_dealer_sig') || "./dealer%20sign.jpg";
         document.querySelectorAll('.dealer-sig-preview').forEach(img => {
-            img.src = sig;
-            img.style.display = 'block';
-            img.onerror = () => { img.style.display = 'none'; };
+            img.src = sig; img.style.display = 'block'; img.onerror = () => { img.style.display = 'none'; };
         });
         document.querySelectorAll('.sig-spacer').forEach(sp => sp.style.display = 'none');
 
         const offSig = localStorage.getItem('sumon_officer_sig') || "./officer-sign.jpg";
         document.querySelectorAll('.officer-sig-preview').forEach(img => {
-            img.src = offSig;
-            img.style.display = 'block';
-            img.onerror = () => { img.style.display = 'none'; };
+            img.src = offSig; img.style.display = 'block'; img.onerror = () => { img.style.display = 'none'; };
         });
         document.querySelectorAll('.officer-sig-spacer').forEach(sp => sp.style.display = 'none');
     }
@@ -1816,7 +1636,7 @@
         await pushToCloud("DELETE", { id });
     }
 
-        function renderTable() {
+    function renderTable() {
         const activeComp = document.getElementById('activeCompanySelect').value;
         if (activeComp === "ALL") return;
 
@@ -1824,33 +1644,31 @@
         const search = document.getElementById('searchBox').value.toLowerCase().trim();
         const fromFilterISO = toISO(document.getElementById('filterFromText').value.trim());
         const toFilterISO = toISO(document.getElementById('filterToText').value.trim());
-
         const filterType = document.getElementById('filterType').value;
         const filterSite = document.getElementById('filterSite').value;
         const filterSourceEl = document.getElementById('filterSource');
         const filterSource = filterSourceEl ? filterSourceEl.value : 'ALL';
 
         tbody.innerHTML = '';
-        let totalPay = 0, totalDel = 0, filteredQty = 0;
+        let totalPay = 0, totalDel = 0, filteredQty = 0, totalRent = 0;
         let sitesSet = new Set();
 
         records.sort((a, b) => new Date(b.date) - new Date(a.date));
 
         records.forEach(r => {
             if (r.company.toLowerCase() !== activeComp.toLowerCase()) return;
+            if (r.type === 'DO_ORDER') return;
 
             if (r.site) sitesSet.add(r.site);
             const dmyStr = toDMY(r.date);
 
             if (fromFilterISO && r.date < fromFilterISO) return;
             if (toFilterISO && r.date > toFilterISO) return;
-
             if (filterSite !== 'ALL' && (r.site || '') !== filterSite) return;
             if (filterSource !== 'ALL' && r.type === 'DELIVERY' && !(r.sourceType || '').includes(filterSource)) return;
             if (filterSource !== 'ALL' && r.type === 'PAYMENT') return;
             if (filterType !== 'ALL' && r.type !== filterType) return;
 
-            // Universal Search across ALL fields (Company, Depot, Bank, Method, Qty, Rate, Amount, Driver, Truck, Site, NOC, Note)
             const fullSearchBlob = `
                 ${dmyStr} ${r.company} ${r.product||''} ${r.sourceType||''} ${r.noc||''}
                 ${r.qty||''} ${r.rate||''} ${r.amount||''} ${r.site||''}
@@ -1865,6 +1683,7 @@
             } else if (r.type === 'DELIVERY') {
                 totalDel += r.amount;
                 filteredQty += r.qty;
+                totalRent += (r.truckRent || 0);
             }
 
             const actionBtns = currentUser === "ADMIN"
@@ -1872,8 +1691,6 @@
                 : '🔒';
 
             const tr = document.createElement('tr');
-            if (r.type === 'DO_ORDER') return;
-
             if (r.type === 'PAYMENT') {
                 tr.innerHTML = `<td><strong>${dmyStr}</strong></td><td><span class="badge badge-pay">পেমেন্ট</span> ${r.customer||'-'}</td><td>${r.bank||'-'} (${r.method||'-'})</td><td>-</td><td>-</td><td>-</td><td style="color:green;font-weight:bold;">৳ ${r.amount.toLocaleString()}</td><td>-</td><td class="no-print">${actionBtns}</td>`;
             } else {
@@ -1894,20 +1711,34 @@
         const curSite = siteSel.value;
         siteSel.innerHTML = '<option value="ALL">সব ডেলিভারি সাইট</option>';
         sitesSet.forEach(s => { siteSel.innerHTML += `<option value="${s}" ${s===curSite?'selected':''}>📍 ${s}</option>`; });
-       if (typeof refreshDoDropdownAndTable === 'function') refreshDoDropdownAndTable();
+
+        const isCem = getCompanyType(activeComp).includes('সিমেন্ট');
+        const unit = isCem ? 'ব্যাগ' : 'টন';
+        const qtyDisplay = isCem ? filteredQty : filteredQty.toFixed(3);
+        const topSumEl = document.getElementById('ledgerTopSummary');
+        if (topSumEl) {
+            topSumEl.innerHTML = `
+                <tr style="background:#eff6ff; font-weight:bold; color:#1e3a8a; border-bottom:2px solid #2563eb;">
+                    <td colspan="2">📌 সর্বমোট (ফিল্টার অনুযায়ী)</td>
+                    <td>${qtyDisplay} ${unit}</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>৳ ${totalRent.toLocaleString()}</td>
+                    <td style="color:#16a34a;">৳ ${totalPay.toLocaleString()}</td>
+                    <td style="color:#dc2626;">৳ ${totalDel.toLocaleString()}</td>
+                    <td class="no-print">-</td>
+                </tr>`;
+        }
+
+        refreshDoDropdownAndTable();
     }
-
-        // --- DO (Delivery Order) & Partial Delivery Tracker ---
-    document.getElementById('doOrderDatePicker').value = todayISO;
-    document.getElementById('doOrderDate').value = todayDMY;
-
-       document.getElementById('doOrderForm').addEventListener('submit', async function(e) {
+    document.getElementById('doOrderForm').addEventListener('submit', async function(e) {
         e.preventDefault();
         const comp = document.getElementById('activeCompanySelect').value;
         if (comp === 'ALL') return;
         const editId = document.getElementById('doEditId').value;
         const doNo = document.getElementById('doOrderNo').value.trim();
-     // Prevent duplicate DO number in the same company
+
         const isDuplicateDo = records.some(r =>
             r.type === 'DO_ORDER' &&
             r.company.toLowerCase() === comp.toLowerCase() &&
@@ -1917,7 +1748,7 @@
         if (isDuplicateDo) {
             return alert(`❌ সতর্কতা! "${doNo}" নম্বর DO আগেই সেভ করা আছে! অনুগ্রহ করে নতুন DO নম্বর দিন অথবা আগেরটি এডিট করুন।`);
         }
-   
+
         const qty = parseFloat(document.getElementById('doOrderQty').value) || 0;
         const rate = parseFloat(document.getElementById('doOrderRate').value) || 0;
 
@@ -1965,7 +1796,6 @@
         document.getElementById('doSubmitBtn').innerText = '📌 DO সেভ করুন';
         document.getElementById('doCancelBtn').style.display = 'none';
     }
-
     function refreshDoDropdownAndTable() {
         const comp = document.getElementById('activeCompanySelect').value;
         if (comp === 'ALL') return;
@@ -1982,7 +1812,9 @@
         if (!sel || !tbody) return;
 
         sel.innerHTML = '<option value="">-- সরাসরি নতুন ডেলিভারি --</option>';
-        tbody.innerHTML = doOrders.length ? '' : '<tr><td colspan="7">কোনো DO এন্ট্রি নেই</td></tr>';
+
+        let grandDoQty = 0, grandTakenQty = 0, grandRemQty = 0;
+        let rowsHtml = '';
 
         doOrders.sort((a, b) => new Date(b.date) - new Date(a.date));
 
@@ -1990,6 +1822,10 @@
             const matchedDels = deliveries.filter(del => String(del.noc || '').trim().toLowerCase() === String(d.noc || '').trim().toLowerCase());
             const takenQty = matchedDels.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
             const remQty = Math.max(0, (Number(d.qty) || 0) - takenQty);
+
+            grandDoQty += (Number(d.qty) || 0);
+            grandTakenQty += takenQty;
+            grandRemQty += remQty;
 
             if (remQty > 0) {
                 sel.innerHTML += `<option value="${d.id}" data-noc="${d.noc}" data-rate="${d.rate}" data-src="${d.sourceType || ''}">${d.noc} (মোট: ${fmt(d.qty)} | বাকি: ${fmt(remQty)} ${unit})</option>`;
@@ -2003,7 +1839,7 @@
                 ? `<button type="button" class="btn-edit" onclick="editDoRecord(${d.id})">এডিট</button><button type="button" class="btn-del" onclick="deleteRecord(${d.id})">মুছুন</button>`
                 : '🔒';
 
-            tbody.innerHTML += `
+            rowsHtml += `
                 <tr>
                     <td><strong>${d.noc}</strong><br><small>${toDMY(d.date)} (${d.sourceType || ''})</small></td>
                     <td><strong>${fmt(d.qty)} ${unit}</strong></td>
@@ -2014,6 +1850,19 @@
                     <td class="no-print">${actionBtns}</td>
                 </tr>`;
         });
+
+        const topTotalRow = doOrders.length ? `
+            <tr style="background:#eff6ff; font-weight:bold; color:#1e3a8a; border-bottom:2px solid #2563eb;">
+                <td>📌 সর্বমোট DO হিসাব</td>
+                <td>${fmt(grandDoQty)} ${unit}</td>
+                <td style="color:#16a34a;">${fmt(grandTakenQty)} ${unit}</td>
+                <td style="color:#dc2626;">${fmt(grandRemQty)} ${unit}</td>
+                <td>-</td>
+                <td>মোট DO সংখ্যা: ${doOrders.length} টি</td>
+                <td class="no-print">-</td>
+            </tr>` : '';
+
+        tbody.innerHTML = doOrders.length ? (topTotalRow + rowsHtml) : '<tr><td colspan="7">কোনো DO এন্ট্রি নেই</td></tr>';
     }
 
     function onSelectLinkedDo() {
@@ -2028,22 +1877,22 @@
         }
         calcTotal();
     }
-    }
-</script>
-    <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-       function toggleDocPreview(wrapId) {
-        const el = document.getElementById(wrapId);
-        if (!el) return;
-        el.classList.toggle('show-preview');
-        generateDocs();
-    }
-     
-</script>
 
+    (function restoreSavedSession() {
+        const savedUser = localStorage.getItem('sumon_logged_in_user');
+        if (!savedUser) return;
+        if (directUserParam) {
+            if (directUserParam === 'admin' && savedUser !== 'ADMIN') return;
+            if (directUserParam !== 'admin' && !savedUser.toLowerCase().includes(directUserParam)) return;
+        }
+        activateWorkspaceForUser(savedUser);
+    })();
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+    }
+</script>
 </body>
 </html>
