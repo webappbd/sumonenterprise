@@ -1911,7 +1911,7 @@
         doOrders.sort((a, b) => new Date(b.date) - new Date(a.date));
 
         doOrders.forEach(d => {
-            const matchedDels = deliveries.filter(del => (del.noc || '').toLowerCase() === (d.noc || '').toLowerCase());
+            const matchedDels = deliveries.filter(del => String(del.noc || '').trim().toLowerCase() === String(d.noc || '').trim().toLowerCase());
             const takenQty = matchedDels.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
             const remQty = Math.max(0, (Number(d.qty) || 0) - takenQty);
 
