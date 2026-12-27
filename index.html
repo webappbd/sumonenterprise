@@ -345,6 +345,7 @@
             <div class="tabs">
                 <button class="tab-btn active" id="tabBtnDel" onclick="openTab('deliveryTab', this)">🚚 অর্ডার ও ডেলিভারি</button>
                 <button class="tab-btn" id="tabBtnPay" onclick="openTab('paymentTab', this)">💳 টাকা জমা (Payment)</button>
+                 <button class="tab-btn" id="tabBtnDo" onclick="openTab('doManagerTab', this)">📋 DO ও বকেয়া</button>
                 <select id="moreTabsSelect" class="tab-dropdown" onchange="openDropdownTab(this)">
                     <option value="">📄 ডকুমেন্ট ও রিপোর্ট ▾</option>
                     <option value="reportTab">📊 কোম্পানি ও তারিখ রিপোর্ট</option>
@@ -374,6 +375,13 @@
                                 <option value="ডিপো (Depot)">ডিপো (Depot)</option>
                             </select>
                         </div>
+                         <div class="form-group">
+                            <label>আগের DO থেকে নিলে সিলেক্ট করুন</label>
+                            <select id="delLinkedDo" onchange="onSelectLinkedDo()">
+                                <option value="">-- সরাসরি নতুন ডেলিভারি --</option>
+                            </select>
+                        </div>
+
                         <div class="form-group"><label>O.D / NOC / PO নং (ঐচ্ছিক)</label><input type="text" id="delNoc" placeholder="OD-1025"></div>
                         <div class="form-group"><label id="qtyLabel">মোট পরিমাণ (টন) *</label><input type="number" step="0.001" id="delQty" oninput="calcTotal()" required></div>
                         <div class="form-group"><label id="rateLabel">দর / রেট *</label><input type="number" step="0.01" id="delRate" oninput="calcTotal()" required></div>
@@ -455,6 +463,50 @@
                     <button type="submit" class="btn-submit" id="paySubmitBtn">💰 পেমেন্ট সেভ করুন</button>
                     <button type="button" class="btn-cancel" id="payCancelBtn" style="display:none;" onclick="resetPayForm()">বাতিল</button>
                 </form>
+            </div>
+                        <!-- Tab: DO Order & Remaining Balance Tracker -->
+            <div id="doManagerTab" class="panel">
+                <h2>📋 নতুন DO (Delivery Order) এন্ট্রি — <span class="active-comp-name"></span></h2>
+                <form id="doOrderForm" style="margin-bottom:20px; border-bottom:1px solid #e2e8f0; padding-bottom:16px;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>DO তারিখ *</label>
+                            <div class="date-box">
+                                <input type="text" id="doOrderDate" readonly required>
+                                <input type="date" id="doOrderDatePicker" onchange="syncDateInput('doOrderDatePicker', 'doOrderDate')">
+                            </div>
+                        </div>
+                        <div class="form-group"><label>DO নম্বর *</label><input type="text" id="doOrderNo" placeholder="যেমন: DO-105" required></div>
+                        <div class="form-group"><label>DO উৎস (সিমেন্ট)</label>
+                            <select id="doOrderSource">
+                                <option value="কোম্পানি (Factory)">কোম্পানি (Factory)</option>
+                                <option value="ডিপো (Depot)">ডিপো (Depot)</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>মোট DO পরিমাণ (ব্যাগ / টন) *</label><input type="number" step="0.001" id="doOrderQty" placeholder="1000" required></div>
+                        <div class="form-group"><label>DO রেট (প্রতি ব্যাগ/টন) *</label><input type="number" step="0.01" id="doOrderRate" required></div>
+                        <div class="form-group"><label>নোট / বিবরণ</label><input type="text" id="doOrderNote" placeholder="ঐচ্ছিক"></div>
+                    </div>
+                    <button type="submit" class="btn-submit">📌 DO সেভ করুন</button>
+                </form>
+
+                <h3 style="font-size:15.5px; color:#1e3a8a; margin-bottom:10px;">📊 চলমান DO তালিকা ও অবশিষ্ট ব্যালেন্স</h3>
+                <div class="table-responsive">
+                    <table class="ledger-table">
+                        <thead>
+                            <tr>
+                                <th>DO তারিখ ও নং</th>
+                                <th>মোট DO</th>
+                                <th>ডেলিভারি হয়েছে</th>
+                                <th>অবশিষ্ট (বাকি DO)</th>
+                                <th>রেট</th>
+                                <th>কবে কোথায় কতটুকু নেওয়া হয়েছে (বিস্তারিত)</th>
+                                <th class="no-print">অ্যাকশন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doSummaryBody"></tbody>
+                    </table>
+                </div>
             </div>
 
             <div id="reportTab" class="panel">
@@ -1158,8 +1210,12 @@
             let cPay = 0, cDel = 0, cQty = 0;
             records.forEach(r => {
                 if (r.company.toLowerCase() === c.name.toLowerCase()) {
-                    if (r.type === 'PAYMENT') cPay += r.amount;
-                    else { cDel += r.amount; cQty += r.qty; }
+                 if (r.type === 'PAYMENT') cPay += r.amount;
+                else if (r.type === 'DELIVERY') { cDel += r.amount; cQty += r.qty; }
+
+                if (r.type === 'PAYMENT') cPay += r.amount;
+                else if (r.type === 'DELIVERY') { cDel += r.amount; cQty += r.qty; }
+
                 }
             });
             grandPay += cPay;
@@ -1333,7 +1389,7 @@
             if (toISODate && r.date > toISODate) return;
             if (r.type === 'PAYMENT') {
                 pay += r.amount;
-            } else {
+             } else if (r.type === 'DELIVERY') {
                 del += r.amount;
                 qty += r.qty;
                 if ((r.sourceType || '').includes('ডিপো')) {
@@ -1767,7 +1823,7 @@
 
             if (r.type === 'PAYMENT') {
                 totalPay += r.amount;
-            } else {
+            } else if (r.type === 'DELIVERY') {
                 totalDel += r.amount;
                 filteredQty += r.qty;
             }
@@ -1777,6 +1833,8 @@
                 : '🔒';
 
             const tr = document.createElement('tr');
+            if (r.type === 'DO_ORDER') return;
+
             if (r.type === 'PAYMENT') {
                 tr.innerHTML = `<td><strong>${dmyStr}</strong></td><td><span class="badge badge-pay">পেমেন্ট</span> ${r.customer||'-'}</td><td>${r.bank||'-'} (${r.method||'-'})</td><td>-</td><td>-</td><td>-</td><td style="color:green;font-weight:bold;">৳ ${r.amount.toLocaleString()}</td><td>-</td><td class="no-print">${actionBtns}</td>`;
             } else {
@@ -1800,6 +1858,107 @@
     }
 
 </script>
+        // --- DO (Delivery Order) & Partial Delivery Tracker ---
+    document.getElementById('doOrderDatePicker').value = todayISO;
+    document.getElementById('doOrderDate').value = todayDMY;
+
+    document.getElementById('doOrderForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const comp = document.getElementById('activeCompanySelect').value;
+        if (comp === 'ALL') return;
+        const doNo = document.getElementById('doOrderNo').value.trim();
+        const qty = parseFloat(document.getElementById('doOrderQty').value) || 0;
+        const rate = parseFloat(document.getElementById('doOrderRate').value) || 0;
+
+        const entry = {
+            id: Date.now(),
+            type: 'DO_ORDER',
+            date: toISO(document.getElementById('doOrderDate').value),
+            company: comp,
+            product: getCompanyType(comp),
+            sourceType: document.getElementById('doOrderSource').value,
+            noc: doNo,
+            status: 'Active',
+            qty: qty,
+            rate: rate,
+            amount: qty * rate,
+            note: document.getElementById('doOrderNote').value.trim()
+        };
+        document.getElementById('doOrderForm').reset();
+        document.getElementById('doOrderDatePicker').value = todayISO;
+        document.getElementById('doOrderDate').value = todayDMY;
+        await pushToCloud('ADD', entry);
+        alert(`✅ ${doNo} (${qty}) সেভ হয়েছে!`);
+    });
+
+    function refreshDoDropdownAndTable() {
+        const comp = document.getElementById('activeCompanySelect').value;
+        if (comp === 'ALL') return;
+
+        const isCem = getCompanyType(comp).includes('সিমেন্ট');
+        const unit = isCem ? 'ব্যাগ' : 'টন';
+        const fmt = (v) => isCem ? v : Number(v).toFixed(3);
+
+        const doOrders = records.filter(r => r.type === 'DO_ORDER' && r.company.toLowerCase() === comp.toLowerCase());
+        const deliveries = records.filter(r => r.type === 'DELIVERY' && r.company.toLowerCase() === comp.toLowerCase());
+
+        const sel = document.getElementById('delLinkedDo');
+        const tbody = document.getElementById('doSummaryBody');
+        if (!sel || !tbody) return;
+
+        sel.innerHTML = '<option value="">-- সরাসরি নতুন ডেলিভারি --</option>';
+        tbody.innerHTML = doOrders.length ? '' : '<tr><td colspan="7">কোনো DO এন্ট্রি নেই</td></tr>';
+
+        doOrders.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        doOrders.forEach(d => {
+            const matchedDels = deliveries.filter(del => (del.noc || '').toLowerCase() === (d.noc || '').toLowerCase());
+            const takenQty = matchedDels.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+            const remQty = Math.max(0, (Number(d.qty) || 0) - takenQty);
+
+            if (remQty > 0) {
+                sel.innerHTML += `<option value="${d.id}" data-noc="${d.noc}" data-rate="${d.rate}" data-src="${d.sourceType || ''}">${d.noc} (মোট: ${fmt(d.qty)} | বাকি: ${fmt(remQty)} ${unit})</option>`;
+            }
+
+            let historyHtml = matchedDels.length === 0
+                ? '<span style="color:#64748b;">এখনো কোনো মাল নেওয়া হয়নি</span>'
+                : matchedDels.map(m => `• <strong>${toDMY(m.date)}</strong>: ${m.site || 'সাইট নেই'} — <strong>${fmt(m.qty)} ${unit}</strong> ${m.truck ? '(' + m.truck + ')' : ''}`).join('<br>');
+
+            const delBtn = currentUser === 'ADMIN' ? `<button class="btn-del" onclick="deleteRecord(${d.id})">মুছুন</button>` : '🔒';
+
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${d.noc}</strong><br><small>${toDMY(d.date)} (${d.sourceType || ''})</small></td>
+                    <td><strong>${fmt(d.qty)} ${unit}</strong></td>
+                    <td style="color:#16a34a; font-weight:bold;">${fmt(takenQty)} ${unit}</td>
+                    <td style="color:${remQty > 0 ? '#dc2626' : '#16a34a'}; font-weight:bold;">${fmt(remQty)} ${unit}</td>
+                    <td>৳ ${d.rate}</td>
+                    <td style="font-size:12px; line-height:1.5;">${historyHtml}</td>
+                    <td class="no-print">${delBtn}</td>
+                </tr>`;
+        });
+    }
+
+    function onSelectLinkedDo() {
+        const sel = document.getElementById('delLinkedDo');
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt || !opt.value) return;
+        document.getElementById('delNoc').value = opt.getAttribute('data-noc') || '';
+        document.getElementById('delRate').value = opt.getAttribute('data-rate') || '';
+        const src = opt.getAttribute('data-src');
+        if (src && document.getElementById('delSourceType')) {
+            document.getElementById('delSourceType').value = src;
+        }
+        calcTotal();
+    }
+
+    // Hook into existing company switch and render functions
+    const _origRenderTable = renderTable;
+    renderTable = function() {
+        _origRenderTable();
+        refreshDoDropdownAndTable();
+    };
+
     <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
