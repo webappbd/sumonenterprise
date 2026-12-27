@@ -1196,10 +1196,38 @@
             site: document.getElementById('delSite').value.trim(),
             loadsData: JSON.stringify(loadsObj)
         };
+               // Auto-create DO Order entry if this DO number doesn't exist yet
+        let autoCreatedDo = null;
+        if (typedNoc) {
+            const existsDo = records.some(x =>
+                x.type === 'DO_ORDER' &&
+                x.company.toLowerCase() === comp.toLowerCase() &&
+                String(x.noc || '').trim().toLowerCase() === typedNoc.toLowerCase()
+            );
+            if (!existsDo) {
+                autoCreatedDo = {
+                    id: entry.id + 1,
+                    type: 'DO_ORDER',
+                    date: entry.date,
+                    company: comp,
+                    product: cType,
+                    sourceType: entry.sourceType,
+                    noc: typedNoc,
+                    status: 'Active',
+                    qty: inputQty,
+                    rate: entry.rate,
+                    amount: entry.amount,
+                    note: 'ডেলিভারি থেকে অটো যুক্ত'
+                };
+            }
+        }
+
         resetDelForm();
         await pushToCloud(editId ? "UPDATE" : "ADD", entry);
+        if (autoCreatedDo) {
+            await pushToCloud("ADD", autoCreatedDo);
+        }
         alert('তথ্য সেভ হয়েছে!');
-    });
 
     document.getElementById('paymentForm').addEventListener('submit', async function(e) {
         e.preventDefault();
