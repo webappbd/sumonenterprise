@@ -1123,9 +1123,12 @@
         const src = isCement ? document.getElementById('delSourceType').value : 'কোম্পানি';
         const rateKey = `${comp}_${src}`;
 
-        const savedRates = JSON.parse(localStorage.getItem('sumon_last_rates')) || {};
+                const savedRates = JSON.parse(localStorage.getItem('sumon_last_rates')) || {};
+        const doRateInp = document.getElementById('doOrderRate');
+
         if (savedRates[rateKey]) {
             document.getElementById('delRate').value = savedRates[rateKey];
+            if (doRateInp && !document.getElementById('doEditId').value) doRateInp.value = savedRates[rateKey];
             calcTotal();
             return;
         }
@@ -1139,12 +1142,13 @@
         if (matched.length > 0) {
             matched.sort((a, b) => b.id - a.id);
             document.getElementById('delRate').value = matched[0].rate;
+            if (doRateInp && !document.getElementById('doEditId').value) doRateInp.value = matched[0].rate;
             calcTotal();
         } else {
             document.getElementById('delRate').value = '';
+            if (doRateInp && !document.getElementById('doEditId').value) doRateInp.value = '';
             calcTotal();
         }
-    }
 
     function onGlobalCompanySwitch() {
         const comp = document.getElementById('activeCompanySelect').value;
@@ -1332,22 +1336,31 @@
         const cType = getCompanyType(comp);
         const isCement = cType.includes('সিমেন্ট');
         const loadsObj = getLoadsObject();
-                // Prevent delivering more than remaining DO quantity
-        const linkedDoSel = document.getElementById('delLinkedDo');
+    // Strict DO Balance Validation (Works whether selected from dropdown OR typed manually, for both Add & Edit)
+        const typedNoc = document.getElementById('delNoc').value.trim();
         const inputQty = parseFloat(document.getElementById('delQty').value) || 0;
-        if (linkedDoSel && linkedDoSel.value && !editId) {
-            const doId = Number(linkedDoSel.value);
-            const doRec = records.find(x => x.id === doId);
+        if (typedNoc) {
+            const doRec = records.find(x =>
+                x.type === 'DO_ORDER' &&
+                x.company.toLowerCase() === comp.toLowerCase() &&
+                String(x.noc || '').trim().toLowerCase() === typedNoc.toLowerCase()
+            );
             if (doRec) {
                 const alreadyTaken = records
-                    .filter(x => x.type === 'DELIVERY' && x.company.toLowerCase() === comp.toLowerCase() && String(x.noc || '').trim().toLowerCase() === String(doRec.noc || '').trim().toLowerCase())
+                    .filter(x =>
+                        x.type === 'DELIVERY' &&
+                        x.company.toLowerCase() === comp.toLowerCase() &&
+                        String(x.noc || '').trim().toLowerCase() === typedNoc.toLowerCase() &&
+                        String(x.id) !== String(editId)
+                    )
                     .reduce((s, item) => s + (Number(item.qty) || 0), 0);
                 const maxAllowed = Math.max(0, (Number(doRec.qty) || 0) - alreadyTaken);
                 if (inputQty > maxAllowed + 0.0001) {
-                    return alert(`❌ সতর্কতা! এই DO (${doRec.noc})-তে অবশিষ্ট আছে মাত্র ${maxAllowed}। আপনি ${inputQty} ডেলিভারি দিতে পারবেন না!`);
+                    return alert(`❌ সতর্কতা! "${doRec.noc}" নম্বর DO-তে অবশিষ্ট আছে মাত্র ${maxAllowed}। আপনি ${inputQty} ডেলিভারি দিতে পারবেন না!`);
                 }
             }
         }
+
 
         const entry = {
             id: editId ? Number(editId) : Date.now(),
