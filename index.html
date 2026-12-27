@@ -383,7 +383,7 @@
                         </div>
 
                         <div class="form-group"><label>O.D / NOC / PO নং (ঐচ্ছিক)</label><input type="text" id="delNoc" placeholder="OD-1025"></div>
-                        <div class="form-group"><label id="qtyLabel">মোট পরিমাণ (টন) *</label><input type="number" step="0.001" id="delQty" oninput="calcTotal()" required></div>
+                        <div class="form-group" id="qtyFormGroup"><label id="qtyLabel">মোট পরিমাণ (টন) *</label><input type="number" step="0.001" id="delQty" oninput="calcTotal()" required></div>
                         <div class="form-group"><label id="rateLabel">দর / রেট *</label><input type="number" step="0.01" id="delRate" oninput="calcTotal()" required></div>
                         <div class="form-group"><label>মোট মালের দাম (টাকা)</label><input type="number" id="delTotalAmount" readonly style="background:#f1f5f9; font-weight:bold;"></div>
                         <div class="form-group"><label>ডেলিভারি সাইট / স্থান *</label><input type="text" id="delSite" placeholder="রংপুর গোডাউন / সাইট" required></div>
@@ -478,14 +478,15 @@
                             </div>
                         </div>
                         <div class="form-group"><label>DO নম্বর *</label><input type="text" id="doOrderNo" placeholder="যেমন: DO-105" required></div>
-                        <div class="form-group"><label>DO উৎস (সিমেন্ট)</label>
+                      <div class="form-group" id="doSourceGroup"><label>DO উৎস *</label>
                             <select id="doOrderSource">
                                 <option value="কোম্পানি (Factory)">কোম্পানি (Factory)</option>
                                 <option value="ডিপো (Depot)">ডিপো (Depot)</option>
                             </select>
                         </div>
-                        <div class="form-group"><label>মোট DO পরিমাণ (ব্যাগ / টন) *</label><input type="number" step="0.001" id="doOrderQty" placeholder="1000" required></div>
-                        <div class="form-group"><label>DO রেট (প্রতি ব্যাগ/টন) *</label><input type="number" step="0.01" id="doOrderRate" required></div>
+                        <div class="form-group"><label id="doQtyLabel">মোট DO পরিমাণ (টন) *</label><input type="number" step="0.001" id="doOrderQty" placeholder="100" required></div>
+                        <div class="form-group"><label id="doRateLabel">DO রেট (প্রতি টন) *</label><input type="number" step="0.01" id="doOrderRate" required></div>
+
                         <div class="form-group"><label>নোট / বিবরণ</label><input type="text" id="doOrderNote" placeholder="ঐচ্ছিক"></div>
                     </div>
                     <button type="submit" class="btn-submit" id="doSubmitBtn">📌 DO সেভ করুন</button>
@@ -1184,6 +1185,18 @@
         document.getElementById('rateLabel').innerText = isCement ? 'দর / রেট (প্রতি ব্যাগ) *' : 'দর / রেট (প্রতি টন) *';
         document.getElementById('sourceTypeGroup').style.display = isCement ? 'flex' : 'none';
         document.getElementById('rodLoadSection').style.display = isCement ? 'none' : 'grid';
+        
+        const qtyGroup = document.getElementById('qtyFormGroup');
+        if (qtyGroup) qtyGroup.style.display = isCement ? 'flex' : 'none';
+
+        const doSrcGrp = document.getElementById('doSourceGroup');
+        const doQtyLbl = document.getElementById('doQtyLabel');
+        const doRateLbl = document.getElementById('doRateLabel');
+        const doQtyInp = document.getElementById('doOrderQty');
+        if (doSrcGrp) doSrcGrp.style.display = isCement ? 'flex' : 'none';
+        if (doQtyLbl) doQtyLbl.innerText = isCement ? 'মোট DO পরিমাণ (ব্যাগ) *' : 'মোট DO পরিমাণ (টন) *';
+        if (doRateLbl) doRateLbl.innerText = isCement ? 'DO রেট (প্রতি ব্যাগ) *' : 'DO রেট (প্রতি টন) *';
+        if (doQtyInp) doQtyInp.placeholder = isCement ? '1000' : '100';
 
         if (isCement) {
             document.getElementById('cementTruckToggleBar').style.display = 'block';
