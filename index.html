@@ -1892,6 +1892,7 @@
         const curSite = siteSel.value;
         siteSel.innerHTML = '<option value="ALL">সব ডেলিভারি সাইট</option>';
         sitesSet.forEach(s => { siteSel.innerHTML += `<option value="${s}" ${s===curSite?'selected':''}>📍 ${s}</option>`; });
+       if (typeof refreshDoDropdownAndTable === 'function') refreshDoDropdownAndTable();
     }
 
         // --- DO (Delivery Order) & Partial Delivery Tracker ---
@@ -1904,6 +1905,17 @@
         if (comp === 'ALL') return;
         const editId = document.getElementById('doEditId').value;
         const doNo = document.getElementById('doOrderNo').value.trim();
+     // Prevent duplicate DO number in the same company
+        const isDuplicateDo = records.some(r =>
+            r.type === 'DO_ORDER' &&
+            r.company.toLowerCase() === comp.toLowerCase() &&
+            String(r.noc || '').trim().toLowerCase() === doNo.toLowerCase() &&
+            String(r.id) !== String(editId)
+        );
+        if (isDuplicateDo) {
+            return alert(`❌ সতর্কতা! "${doNo}" নম্বর DO আগেই সেভ করা আছে! অনুগ্রহ করে নতুন DO নম্বর দিন অথবা আগেরটি এডিট করুন।`);
+        }
+   
         const qty = parseFloat(document.getElementById('doOrderQty').value) || 0;
         const rate = parseFloat(document.getElementById('doOrderRate').value) || 0;
 
@@ -2015,12 +2027,6 @@
         calcTotal();
     }
 
-    // Hook into existing company switch and render functions
-    const _origRenderTable = renderTable;
-    renderTable = function() {
-        _origRenderTable();
-        refreshDoDropdownAndTable();
-    };
 </script>
     <script>
   if ('serviceWorker' in navigator) {
