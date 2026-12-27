@@ -916,8 +916,7 @@
         onGlobalCompanySwitch();
         syncFromGoogleDrive(false);
     }
-    restoreSavedSession();
-
+  
     function logout() {
         currentUser = null;
         localStorage.removeItem('sumon_logged_in_user');
@@ -1335,8 +1334,9 @@
         const editId = document.getElementById('delEditId').value;
         const cType = getCompanyType(comp);
         const isCement = cType.includes('সিমেন্ট');
-        const loadsObj = getLoadsObject();
-    // Strict DO Balance Validation (Works whether selected from dropdown OR typed manually, for both Add & Edit)
+               const loadsObj = getLoadsObject();
+
+        // Strict DO Balance Validation
         const typedNoc = document.getElementById('delNoc').value.trim();
         const inputQty = parseFloat(document.getElementById('delQty').value) || 0;
         if (typedNoc) {
@@ -1360,7 +1360,6 @@
                 }
             }
         }
-
 
         const entry = {
             id: editId ? Number(editId) : Date.now(),
