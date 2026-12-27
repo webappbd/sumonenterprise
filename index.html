@@ -726,16 +726,6 @@
         return p.length === 3 ? `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}` : dmy;
     }
 
-    document.addEventListener('click', function(e) {
-        const box = e.target.closest('.date-box');
-        if (box) {
-            const picker = box.querySelector('input[type="date"]');
-            if (picker && picker.showPicker) {
-                try { picker.showPicker(); } catch (err) { picker.focus(); picker.click(); }
-            }
-        }
-    });
-
     function syncDateInput(pickerId, textId) {
         const val = document.getElementById(pickerId).value;
         if (val) document.getElementById(textId).value = toDMY(val);
@@ -1209,7 +1199,7 @@
         applyLastRate();
         renderTable();
         renderCompanyReport();
-        generateDocs();
+        // generateDocs();
     }
 
     function toggleCementTruckInfo() {
