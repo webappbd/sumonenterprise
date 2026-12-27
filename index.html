@@ -158,10 +158,10 @@
             .card h3 { font-size: 10px; margin-bottom: 3px; white-space: nowrap; }
             .card .amount { font-size: 12.5px; letter-spacing: -0.3px; }
 
-            /* Clean Tabs & Dropdown Bar */
-            .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-            .tab-btn { padding: 9px 8px; font-size: 12.5px; text-align: center; }
-            .tab-dropdown { grid-column: span 2; width: 100%; max-width: 100%; padding: 8px 10px; font-size: 13px; box-sizing: border-box; }
+            /* All 4 Tabs in a Single Compact Row */
+            .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; width: 100%; }
+            .tab-btn { padding: 8px 2px; font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 6px; }
+            .tab-dropdown { grid-column: auto; width: 100%; min-width: 0; padding: 8px 2px; font-size: 11px; border-radius: 6px; text-align: center; }
 
                         /* Fix Grid & Input Overflow on Mobile */
             html, body { overflow-x: hidden; max-width: 100%; }
@@ -342,21 +342,21 @@
             </div>
         </div>
         <div id="singleCompanyWorkspace" style="display:none;">
-            <div class="tabs">
-                <button class="tab-btn active" id="tabBtnDel" onclick="openTab('deliveryTab', this)">🚚 অর্ডার ও ডেলিভারি</button>
-                <button class="tab-btn" id="tabBtnPay" onclick="openTab('paymentTab', this)">💳 টাকা জমা (Payment)</button>
-                 <button class="tab-btn" id="tabBtnDo" onclick="openTab('doManagerTab', this)">📋 DO ও বকেয়া</button>
+          <div class="tabs">
+                <button class="tab-btn active" id="tabBtnPay" onclick="openTab('paymentTab', this)">💳 টাকা জমা</button>
+                <button class="tab-btn" id="tabBtnDo" onclick="openTab('doManagerTab', this)">📋 DO</button>
+                <button class="tab-btn" id="tabBtnDel" onclick="openTab('deliveryTab', this)">🚚 ডেলিভারি</button>
                 <select id="moreTabsSelect" class="tab-dropdown" onchange="openDropdownTab(this)">
-                    <option value="">📄 ডকুমেন্ট ও রিপোর্ট ▾</option>
+                    <option value="">📄 রিপোর্ট ▾</option>
                     <option value="reportTab">📊 কোম্পানি ও তারিখ রিপোর্ট</option>
                     <option value="nocTab" class="ksrm-only-opt">📄 ১. অনাপত্তিপত্র (NOC)</option>
                     <option value="poTab" class="ksrm-only-opt">📑 ২. Purchase Order (PO)</option>
                     <option value="truckTab" class="ksrm-only-opt">🚛 ৩. পণ্য সরবরাহ (ট্রাক)</option>
                 </select>
-
             </div>
 
-            <div id="deliveryTab" class="panel active">
+
+            <div id="deliveryTab" class="panel">
                 <h2 id="delFormTitle">অর্ডার ও ডেলিভারি এন্ট্রি — <span class="active-comp-name"></span></h2>
                 <form id="deliveryForm">
                     <input type="hidden" id="delEditId">
@@ -440,7 +440,7 @@
                     <button type="button" class="btn-cancel" id="delCancelBtn" style="display:none;" onclick="resetDelForm()">বাতিল</button>
                 </form>
             </div>
-            <div id="paymentTab" class="panel">
+            <div id="paymentTab" class="panel active">
                 <h2 id="payFormTitle">কোম্পানিতে টাকা জমা — <span class="active-comp-name"></span></h2>
                 <form id="paymentForm">
                     <input type="hidden" id="payEditId">
@@ -468,6 +468,7 @@
             <div id="doManagerTab" class="panel">
                 <h2>📋 নতুন DO (Delivery Order) এন্ট্রি — <span class="active-comp-name"></span></h2>
                 <form id="doOrderForm" style="margin-bottom:20px; border-bottom:1px solid #e2e8f0; padding-bottom:16px;">
+                 <input type="hidden" id="doEditId">
                     <div class="form-grid">
                         <div class="form-group">
                             <label>DO তারিখ *</label>
@@ -487,7 +488,9 @@
                         <div class="form-group"><label>DO রেট (প্রতি ব্যাগ/টন) *</label><input type="number" step="0.01" id="doOrderRate" required></div>
                         <div class="form-group"><label>নোট / বিবরণ</label><input type="text" id="doOrderNote" placeholder="ঐচ্ছিক"></div>
                     </div>
-                    <button type="submit" class="btn-submit">📌 DO সেভ করুন</button>
+                    <button type="submit" class="btn-submit" id="doSubmitBtn">📌 DO সেভ করুন</button>
+                    <button type="button" class="btn-cancel" id="doCancelBtn" style="display:none;" onclick="resetDoForm()">বাতিল</button>
+
                 </form>
 
                 <h3 style="font-size:15.5px; color:#1e3a8a; margin-bottom:10px;">📊 চলমান DO তালিকা ও অবশিষ্ট ব্যালেন্স</h3>
@@ -1326,6 +1329,22 @@
         const cType = getCompanyType(comp);
         const isCement = cType.includes('সিমেন্ট');
         const loadsObj = getLoadsObject();
+                // Prevent delivering more than remaining DO quantity
+        const linkedDoSel = document.getElementById('delLinkedDo');
+        const inputQty = parseFloat(document.getElementById('delQty').value) || 0;
+        if (linkedDoSel && linkedDoSel.value && !editId) {
+            const doId = Number(linkedDoSel.value);
+            const doRec = records.find(x => x.id === doId);
+            if (doRec) {
+                const alreadyTaken = records
+                    .filter(x => x.type === 'DELIVERY' && x.company.toLowerCase() === comp.toLowerCase() && String(x.noc || '').trim().toLowerCase() === String(doRec.noc || '').trim().toLowerCase())
+                    .reduce((s, item) => s + (Number(item.qty) || 0), 0);
+                const maxAllowed = Math.max(0, (Number(doRec.qty) || 0) - alreadyTaken);
+                if (inputQty > maxAllowed + 0.0001) {
+                    return alert(`❌ সতর্কতা! এই DO (${doRec.noc})-তে অবশিষ্ট আছে মাত্র ${maxAllowed}। আপনি ${inputQty} ডেলিভারি দিতে পারবেন না!`);
+                }
+            }
+        }
 
         const entry = {
             id: editId ? Number(editId) : Date.now(),
@@ -1643,14 +1662,19 @@
         });
     }
 
-    function openTab(tabId, btn) {
+       function openTab(tabId, btn) {
         document.querySelectorAll('#singleCompanyWorkspace .panel').forEach(p => p.style.display = 'none');
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.getElementById('moreTabsSelect').value = '';
         document.getElementById(tabId).style.display = 'block';
         if (btn) btn.classList.add('active');
-        generateDocs();
+        
+        // Only run heavy document generator when opening NOC, PO, or Truck tab
+        if (['nocTab', 'poTab', 'truckTab'].includes(tabId)) {
+            generateDocs();
+        }
     }
+
 
     function openDropdownTab(sel) {
         const tabId = sel.value;
@@ -1861,16 +1885,17 @@
     document.getElementById('doOrderDatePicker').value = todayISO;
     document.getElementById('doOrderDate').value = todayDMY;
 
-    document.getElementById('doOrderForm').addEventListener('submit', async function(e) {
+       document.getElementById('doOrderForm').addEventListener('submit', async function(e) {
         e.preventDefault();
         const comp = document.getElementById('activeCompanySelect').value;
         if (comp === 'ALL') return;
+        const editId = document.getElementById('doEditId').value;
         const doNo = document.getElementById('doOrderNo').value.trim();
         const qty = parseFloat(document.getElementById('doOrderQty').value) || 0;
         const rate = parseFloat(document.getElementById('doOrderRate').value) || 0;
 
         const entry = {
-            id: Date.now(),
+            id: editId ? Number(editId) : Date.now(),
             type: 'DO_ORDER',
             date: toISO(document.getElementById('doOrderDate').value),
             company: comp,
@@ -1883,12 +1908,36 @@
             amount: qty * rate,
             note: document.getElementById('doOrderNote').value.trim()
         };
+        resetDoForm();
+        await pushToCloud(editId ? 'UPDATE' : 'ADD', entry);
+        alert(`✅ ${doNo} (${qty}) ${editId ? 'আপডেট' : 'সেভ'} হয়েছে!`);
+    });
+
+    function editDoRecord(id) {
+        const d = records.find(item => item.id === id);
+        if (!d) return;
+        document.getElementById('doEditId').value = d.id;
+        document.getElementById('doOrderDate').value = toDMY(d.date);
+        document.getElementById('doOrderDatePicker').value = d.date;
+        document.getElementById('doOrderNo').value = d.noc || '';
+        if (d.sourceType) document.getElementById('doOrderSource').value = d.sourceType;
+        document.getElementById('doOrderQty').value = d.qty;
+        document.getElementById('doOrderRate').value = d.rate;
+        document.getElementById('doOrderNote').value = d.note || '';
+
+        document.getElementById('doSubmitBtn').innerText = '🔄 DO আপডেট করুন';
+        document.getElementById('doCancelBtn').style.display = 'inline-block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetDoForm() {
         document.getElementById('doOrderForm').reset();
+        document.getElementById('doEditId').value = '';
         document.getElementById('doOrderDatePicker').value = todayISO;
         document.getElementById('doOrderDate').value = todayDMY;
-        await pushToCloud('ADD', entry);
-        alert(`✅ ${doNo} (${qty}) সেভ হয়েছে!`);
-    });
+        document.getElementById('doSubmitBtn').innerText = '📌 DO সেভ করুন';
+        document.getElementById('doCancelBtn').style.display = 'none';
+    }
 
     function refreshDoDropdownAndTable() {
         const comp = document.getElementById('activeCompanySelect').value;
@@ -1923,7 +1972,9 @@
                 ? '<span style="color:#64748b;">এখনো কোনো মাল নেওয়া হয়নি</span>'
                 : matchedDels.map(m => `• <strong>${toDMY(m.date)}</strong>: ${m.site || 'সাইট নেই'} — <strong>${fmt(m.qty)} ${unit}</strong> ${m.truck ? '(' + m.truck + ')' : ''}`).join('<br>');
 
-            const delBtn = currentUser === 'ADMIN' ? `<button class="btn-del" onclick="deleteRecord(${d.id})">মুছুন</button>` : '🔒';
+            const actionBtns = currentUser === 'ADMIN'
+                ? `<button type="button" class="btn-edit" onclick="editDoRecord(${d.id})">এডিট</button><button type="button" class="btn-del" onclick="deleteRecord(${d.id})">মুছুন</button>`
+                : '🔒';
 
             tbody.innerHTML += `
                 <tr>
@@ -1933,7 +1984,7 @@
                     <td style="color:${remQty > 0 ? '#dc2626' : '#16a34a'}; font-weight:bold;">${fmt(remQty)} ${unit}</td>
                     <td>৳ ${d.rate}</td>
                     <td style="font-size:12px; line-height:1.5;">${historyHtml}</td>
-                    <td class="no-print">${delBtn}</td>
+                    <td class="no-print">${actionBtns}</td>
                 </tr>`;
         });
     }
