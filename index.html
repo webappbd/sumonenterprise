@@ -183,6 +183,18 @@
             body.print-ledger #ledgerSection { display: block !important; box-shadow: none; }
             .a4-page { box-shadow: none; margin: 0; width: 100%; padding: 8mm 12mm; }
         }
+                /* Fix Calendar Date Picker Click on All Browsers */
+        .date-box { position: relative; cursor: pointer; }
+        .date-box input[type="text"] { pointer-events: none; background: #ffffff; }
+        .date-box input[type="date"] {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0; cursor: pointer; z-index: 5;
+        }
+        .date-box input[type="date"]::-webkit-calendar-picker-indicator {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            margin: 0; padding: 0; cursor: pointer;
+        }
+
     </style>
 </head>
 <body>
@@ -424,33 +436,43 @@
                 </form>
             </div>
 
-            <div id="reportTab" class="panel">
-                <h2>📊 কোম্পানি ও তারিখ ভিত্তিক রিপোর্ট — <span class="active-comp-name"></span></h2>
-                <div class="filter-bar">
-                    <div class="form-group">
-                        <label>তারিখ থেকে</label>
-                        <div class="date-box">
-                            <input type="text" id="repFromDate" readonly>
-                            <input type="date" id="repFromPicker" onchange="syncDateInput('repFromPicker', 'repFromDate'); renderCompanyReport();">
-                        </div>
+                      <div id="reportTab" class="panel">
+                <h2>📊 পূর্ণাঙ্গ কোম্পানি ও তারিখ রিপোর্ট — <span class="active-comp-name"></span></h2>
+                <div class="filter-bar" style="margin-bottom:12px;">
+                    <input type="text" id="repSearchBox" placeholder="🔍 রিপোর্টে খুঁজুন (ব্যাংক, সাইট, ট্রাক, DO, ডিপো)..." oninput="renderCompanyReport()">
+                    <div class="date-box" style="width:135px;">
+                        <input type="text" id="repFromDate" readonly>
+                        <input type="date" id="repFromPicker" onchange="syncDateInput('repFromPicker', 'repFromDate'); renderCompanyReport();">
                     </div>
-                    <div class="form-group">
-                        <label>তারিখ পর্যন্ত</label>
-                        <div class="date-box">
-                            <input type="text" id="repToDate" readonly>
-                            <input type="date" id="repToPicker" onchange="syncDateInput('repToPicker', 'repToDate'); renderCompanyReport();">
-                        </div>
+                    <div class="date-box" style="width:135px;">
+                        <input type="text" id="repToDate" readonly>
+                        <input type="date" id="repToPicker" onchange="syncDateInput('repToPicker', 'repToDate'); renderCompanyReport();">
                     </div>
-                    <button class="btn-print" style="margin-top:18px;" onclick="printDoc('print-report')">🖨️ রিপোর্ট প্রিন্ট / PDF</button>
+                    <button type="button" onclick="resetReportToAllDates()" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; background:white; cursor:pointer; font-size:12px;">সব তারিখ</button>
+                    <button class="btn-print" onclick="printDoc('print-report')">🖨️ রিপোর্ট প্রিন্ট</button>
                 </div>
-                <div class="table-responsive">
+
+                <div class="table-responsive" style="margin-bottom:16px;">
                     <table class="ledger-table">
-                        <thead><tr><th>কোম্পানি ও উৎস</th><th>মোট পেমেন্ট (জমা)</th><th>মোট ডেলিভারি (টাকা)</th><th>অবশিষ্ট ব্যালেন্স</th><th>মোট পরিমাণ</th></tr></thead>
-                        <tbody id="reportTopSummary"></tbody>
+                        <thead><tr><th>কোম্পানি</th><th>মোট পেমেন্ট (+)</th><th>মোট ডেলিভারি (-)</th><th>অবশিষ্ট ব্যালেন্স</th><th>মোট পরিমাণ</th></tr></thead>
                         <tbody id="companyReportBody"></tbody>
                     </table>
                 </div>
+
+                <h3 style="font-size:15px; color:#1e3a8a; margin-bottom:8px;">📑 বিস্তারিত লেনদেন রিপোর্ট (জমা ও ডেলিভারি একসাথে)</h3>
+                <div class="table-responsive">
+                    <table class="ledger-table">
+                        <thead>
+                            <tr>
+                                <th>তারিখ</th><th>উৎস / বিবরণ</th><th>পরিমাণ ও রেট / ব্যাংক</th><th>ডেলিভারি সাইট</th>
+                                <th>ট্রাক ও ড্রাইভার</th><th>গাড়ি ভাড়া</th><th>জমা (+)</th><th>মালের দাম (-)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportDetailBody"></tbody>
+                    </table>
+                </div>
             </div>
+
             <div id="nocTab" class="panel">
                 <div class="doc-controls" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
                     <div class="form-grid">
@@ -659,6 +681,25 @@
         if (document.getElementById(tx)) document.getElementById(tx).value = todayDMY;
     });
     if (document.getElementById('nocLetterDate')) document.getElementById('nocLetterDate').value = todayDMY + 'ইং';
+        // Default Running Month (1st of current month to Today)
+    const nowObj = new Date();
+    const firstDayMonthISO = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}-01`;
+    const firstDayMonthDMY = toDMY(firstDayMonthISO);
+
+    ['filterFromPicker', 'repFromPicker'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = firstDayMonthISO; });
+    ['filterFromText', 'repFromDate'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = firstDayMonthDMY; });
+    ['filterToPicker', 'repToPicker'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = todayISO; });
+    ['filterToText', 'repToDate'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = todayDMY; });
+
+    function resetReportToAllDates() {
+        document.getElementById('repFromPicker').value = '';
+        document.getElementById('repFromDate').value = '';
+        document.getElementById('repToPicker').value = '';
+        document.getElementById('repToDate').value = '';
+        document.getElementById('repSearchBox').value = '';
+        renderCompanyReport();
+    }
+
     function refreshCompanyDropdowns() {
         const loginSel = document.getElementById('loginUserSelect');
         loginSel.innerHTML = `<option value="">-- ইউজার সিলেক্ট করুন --</option><option value="ADMIN">👑 মালিক / অ্যাডমিন (সব কোম্পানি)</option>`;
@@ -1252,30 +1293,42 @@
         alert('পেমেন্ট সেভ হয়েছে!');
     });
 
-    function renderCompanyReport() {
+        function renderCompanyReport() {
         const tbody = document.getElementById('companyReportBody');
+        const detailBody = document.getElementById('reportDetailBody');
         const fromISO = toISO(document.getElementById('repFromDate').value);
         const toISODate = toISO(document.getElementById('repToDate').value);
+        const repSearch = (document.getElementById('repSearchBox') ? document.getElementById('repSearchBox').value : '').toLowerCase().trim();
         const comp = document.getElementById('activeCompanySelect').value;
         if (comp === "ALL") return;
 
-        let pay = 0, del = 0, qty = 0;
+        let pay = 0, del = 0, qty = 0, rent = 0;
         let facQty = 0, facAmt = 0, depQty = 0, depAmt = 0;
+        let detailRows = '';
+
+        records.sort((a, b) => new Date(b.date) - new Date(a.date));
 
         records.forEach(r => {
             if (r.company.toLowerCase() !== comp.toLowerCase()) return;
+            if (r.type === 'DO_ORDER') return;
             if (fromISO && r.date < fromISO) return;
             if (toISODate && r.date > toISODate) return;
+
+            const dmyStr = toDMY(r.date);
+            const blob = `${dmyStr} ${r.sourceType||''} ${r.noc||''} ${r.qty||''} ${r.rate||''} ${r.amount||''} ${r.site||''} ${r.truck||''} ${r.driver||''} ${r.customer||''} ${r.bank||''} ${r.method||''}`.toLowerCase();
+            if (repSearch && !blob.includes(repSearch)) return;
+
             if (r.type === 'PAYMENT') {
                 pay += r.amount;
+                detailRows += `<tr><td><strong>${dmyStr}</strong></td><td><span class="badge badge-pay">পেমেন্ট</span> ${r.customer||'-'}</td><td>${r.bank||'-'} (${r.method||'-'})</td><td>-</td><td>-</td><td>-</td><td style="color:green;font-weight:bold;">৳ ${r.amount.toLocaleString()}</td><td>-</td></tr>`;
             } else if (r.type === 'DELIVERY') {
                 del += r.amount;
                 qty += r.qty;
-                if ((r.sourceType || '').includes('ডিপো')) {
-                    depQty += r.qty; depAmt += r.amount;
-                } else {
-                    facQty += r.qty; facAmt += r.amount;
-                }
+                rent += (r.truckRent || 0);
+                if ((r.sourceType || '').includes('ডিপো')) { depQty += r.qty; depAmt += r.amount; }
+                else { facQty += r.qty; facAmt += r.amount; }
+                const srcTag = r.sourceType ? `<small style="color:#2563eb;">[${r.sourceType}]</small> ` : '';
+                detailRows += `<tr><td><strong>${dmyStr}</strong></td><td><span class="badge badge-del">ডেলিভারি</span> ${srcTag}${r.noc ? 'O.D: '+r.noc : ''}</td><td>${r.qty} × ৳${r.rate}</td><td><strong>${r.site || '-'}</strong></td><td>${r.truck || '-'}<br><small>${r.driver || ''}</small></td><td>৳ ${(r.truckRent||0).toLocaleString()}</td><td>-</td><td style="color:red;font-weight:bold;">৳ ${r.amount.toLocaleString()}</td></tr>`;
             }
         });
 
@@ -1290,13 +1343,6 @@
         }
 
         tbody.innerHTML = `
-            <tr style="background:#eff6ff; font-weight:bold; color:#1e3a8a;">
-                <td>📌 সর্বমোট (${comp})</td>
-                <td style="color:green;">৳ ${pay.toLocaleString()}</td>
-                <td style="color:#c2410c;">৳ ${del.toLocaleString()}</td>
-                <td style="color:${bal>=0?'#16a34a':'#dc2626'};">৳ ${bal.toLocaleString()}</td>
-                <td>${fmt(qty)} ${unit}</td>
-            </tr>
             <tr>
                 <td><strong>${comp}</strong>${breakdownHtml}</td>
                 <td style="color:green; font-weight:bold;">৳ ${pay.toLocaleString()}</td>
@@ -1304,7 +1350,22 @@
                 <td style="color:${bal>=0?'#16a34a':'#dc2626'}; font-weight:bold;">৳ ${bal.toLocaleString()}</td>
                 <td><strong>${fmt(qty)} ${unit}</strong></td>
             </tr>`;
+
+        if (detailBody) {
+            const topTotal = `
+                <tr style="background:#eff6ff; font-weight:bold; color:#1e3a8a; border-bottom:2px solid #2563eb;">
+                    <td colspan="2">📌 সর্বমোট (রিপোর্ট অনুযায়ী)</td>
+                    <td>${fmt(qty)} ${unit}</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>৳ ${rent.toLocaleString()}</td>
+                    <td style="color:#16a34a;">৳ ${pay.toLocaleString()}</td>
+                    <td style="color:#dc2626;">৳ ${del.toLocaleString()}</td>
+                </tr>`;
+            detailBody.innerHTML = detailRows ? (topTotal + detailRows) : '<tr><td colspan="8">এই তারিখে কোনো লেনদেন নেই</td></tr>';
+        }
     }
+
     function buildLoadRows(sizeObj, minRows) {
         let html = '', sum = 0, count = 0;
         const order = ["08 mm", "10 mm", "12 mm", "16 mm", "20 mm", "25 mm", "General"];
@@ -1533,6 +1594,9 @@
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.getElementById('moreTabsSelect').value = '';
         document.getElementById(tabId).style.display = 'block';
+                const ledgerSec = document.getElementById('ledgerSection');
+        if (ledgerSec) ledgerSec.style.display = (tabId === 'paymentTab' || tabId === 'deliveryTab') ? 'block' : 'none';
+        renderTable();
         if (btn) btn.classList.add('active');
         if (['nocTab', 'poTab', 'truckTab'].includes(tabId)) generateDocs();
     }
@@ -1543,6 +1607,8 @@
         document.querySelectorAll('#singleCompanyWorkspace .panel').forEach(p => p.style.display = 'none');
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.getElementById(tabId).style.display = 'block';
+                const ledgerSec = document.getElementById('ledgerSection');
+        if (ledgerSec) ledgerSec.style.display = 'none';
         if (tabId === 'reportTab') renderCompanyReport();
         if (['nocTab', 'poTab', 'truckTab'].includes(tabId)) generateDocs();
     }
@@ -1696,6 +1762,11 @@
             if (filterSite !== 'ALL' && (r.site || '') !== filterSite) return;
             if (filterSource !== 'ALL' && r.type === 'DELIVERY' && !(r.sourceType || '').includes(filterSource)) return;
             if (filterSource !== 'ALL' && r.type === 'PAYMENT') return;
+                        const isPayTabActive = document.getElementById('paymentTab').style.display === 'block';
+            const isDelTabActive = document.getElementById('deliveryTab').style.display === 'block';
+            if (isPayTabActive && r.type !== 'PAYMENT') return;
+            if (isDelTabActive && r.type !== 'DELIVERY') return;
+
             if (filterType !== 'ALL' && r.type !== filterType) return;
 
             const fullSearchBlob = `
