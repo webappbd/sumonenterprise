@@ -194,6 +194,10 @@
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             margin: 0; padding: 0; cursor: pointer;
         }
+        body.print-do * { visibility: hidden; }
+        body.print-do #doManagerTab, body.print-do #doManagerTab * { visibility: visible; }
+        body.print-do #doManagerTab { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; }
+        body.print-do .no-print { display: none !important; }
 
     </style>
 </head>
@@ -309,7 +313,7 @@
 
             <div id="doManagerTab" class="panel">
                 <h2>📋 নতুন DO (Delivery Order) এন্ট্রি — <span class="active-comp-name"></span></h2>
-                <form id="doOrderForm" style="margin-bottom:20px; border-bottom:1px solid #e2e8f0; padding-bottom:16px;">
+                 <form id="doOrderForm" class="no-print" style="margin-bottom:20px; border-bottom:1px solid #e2e8f0; padding-bottom:16px;">
                     <input type="hidden" id="doEditId">
                     <div class="form-grid">
                         <div class="form-group">
@@ -335,6 +339,30 @@
                 </form>
 
                 <h3 style="font-size:15.5px; color:#1e3a8a; margin-bottom:10px;">📊 চলমান DO তালিকা ও অবশিষ্ট ব্যালেন্স</h3>
+                                <div class="filter-bar no-print" style="margin-bottom:10px;">
+                    <input type="text" id="doSearchBox" placeholder="🔍 DO নং, সাইট, ট্রাক বা ডিপো খুঁজুন..." oninput="refreshDoDropdownAndTable()">
+                    <div class="date-box" style="width:130px;">
+                        <input type="text" id="doFromDate" placeholder="📅 তারিখ থেকে" readonly>
+                        <input type="date" id="doFromPicker" onchange="syncDateInput('doFromPicker', 'doFromDate'); refreshDoDropdownAndTable();">
+                    </div>
+                    <div class="date-box" style="width:130px;">
+                        <input type="text" id="doToDate" placeholder="📅 তারিখ পর্যন্ত" readonly>
+                        <input type="date" id="doToPicker" onchange="syncDateInput('doToPicker', 'doToDate'); refreshDoDropdownAndTable();">
+                    </div>
+                    <button type="button" onclick="clearDoFilter()" style="padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; background:white; cursor:pointer; font-size:12px;">সব তারিখ</button>
+                    <select id="doFilterSource" onchange="refreshDoDropdownAndTable()">
+                        <option value="ALL">সব উৎস (Factory/Depot)</option>
+                        <option value="কোম্পানি">শুধু কোম্পানি (Factory)</option>
+                        <option value="ডিপো">শুধু ডিপো (Depot)</option>
+                    </select>
+                    <select id="doFilterStatus" onchange="refreshDoDropdownAndTable()">
+                        <option value="ALL">সব DO (চলমান ও শেষ)</option>
+                        <option value="PENDING">শুধু বাকি থাকা DO</option>
+                        <option value="DONE">শুধু ডেলিভারি শেষ DO</option>
+                    </select>
+                    <button type="button" class="btn-print" onclick="printDoc('print-do')">🖨️ DO তালিকা প্রিন্ট</button>
+                </div>
+
                 <div class="table-responsive">
                     <table class="ledger-table">
                         <thead>
@@ -1899,7 +1927,18 @@
         document.getElementById('doSubmitBtn').innerText = '📌 DO সেভ করুন';
         document.getElementById('doCancelBtn').style.display = 'none';
     }
-       function refreshDoDropdownAndTable() {
+           function clearDoFilter() {
+        if (document.getElementById('doFromPicker')) document.getElementById('doFromPicker').value = '';
+        if (document.getElementById('doFromDate')) document.getElementById('doFromDate').value = '';
+        if (document.getElementById('doToPicker')) document.getElementById('doToPicker').value = '';
+        if (document.getElementById('doToDate')) document.getElementById('doToDate').value = '';
+        if (document.getElementById('doSearchBox')) document.getElementById('doSearchBox').value = '';
+        if (document.getElementById('doFilterSource')) document.getElementById('doFilterSource').value = 'ALL';
+        if (document.getElementById('doFilterStatus')) document.getElementById('doFilterStatus').value = 'ALL';
+        refreshDoDropdownAndTable();
+    }
+
+    function refreshDoDropdownAndTable() {
         const comp = document.getElementById('activeCompanySelect').value;
         const netEl = document.getElementById('netFreeBalanceText');
         if (comp === 'ALL') {
@@ -1918,9 +1957,17 @@
         const tbody = document.getElementById('doSummaryBody');
         if (!sel || !tbody) return;
 
+        // Read DO Filter Bar inputs
+        const doSearch = (document.getElementById('doSearchBox') ? document.getElementById('doSearchBox').value : '').toLowerCase().trim();
+        const doFromISO = document.getElementById('doFromDate') ? toISO(document.getElementById('doFromDate').value.trim()) : '';
+        const doToISO = document.getElementById('doToDate') ? toISO(document.getElementById('doToDate').value.trim()) : '';
+        const doSrcFilter = document.getElementById('doFilterSource') ? document.getElementById('doFilterSource').value : 'ALL';
+        const doStatusFilter = document.getElementById('doFilterStatus') ? document.getElementById('doFilterStatus').value : 'ALL';
+
         sel.innerHTML = '<option value="">-- সরাসরি নতুন ডেলিভারি --</option>';
 
-        let grandDoQty = 0, grandTakenQty = 0, grandRemQty = 0, grandRemValue = 0;
+        let totalAllPendingValue = 0; // For overall net free balance card
+        let grandDoQty = 0, grandTakenQty = 0, grandRemQty = 0, grandRemValue = 0, visibleCount = 0;
         let rowsHtml = '';
 
         doOrders.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -1932,14 +1979,28 @@
             const rateNum = Number(d.rate) || 0;
             const remValue = Math.round(remQty * rateNum);
 
-            grandDoQty += (Number(d.qty) || 0);
-            grandTakenQty += takenQty;
-            grandRemQty += remQty;
-            grandRemValue += remValue;
+            totalAllPendingValue += remValue;
 
             if (remQty > 0) {
                 sel.innerHTML += `<option value="${d.id}" data-noc="${d.noc}" data-rate="${d.rate}" data-src="${d.sourceType || ''}">${d.noc} (মোট: ${fmt(d.qty)} | বাকি: ${fmt(remQty)} ${unit})</option>`;
             }
+
+            // Apply DO Table Filters
+            if (doFromISO && d.date < doFromISO) return;
+            if (doToISO && d.date > doToISO) return;
+            if (doSrcFilter !== 'ALL' && !(d.sourceType || '').includes(doSrcFilter)) return;
+            if (doStatusFilter === 'PENDING' && remQty <= 0) return;
+            if (doStatusFilter === 'DONE' && remQty > 0) return;
+
+            const historyText = matchedDels.map(m => `${toDMY(m.date)} ${m.site||''} ${m.truck||''} ${m.qty}`).join(' ');
+            const searchBlob = `${toDMY(d.date)} ${d.noc} ${d.sourceType||''} ${d.qty} ${d.rate} ${d.note||''} ${historyText}`.toLowerCase();
+            if (doSearch && !searchBlob.includes(doSearch)) return;
+
+            visibleCount++;
+            grandDoQty += (Number(d.qty) || 0);
+            grandTakenQty += takenQty;
+            grandRemQty += remQty;
+            grandRemValue += remValue;
 
             let historyHtml = matchedDels.length === 0
                 ? '<span style="color:#64748b;">এখনো কোনো মাল নেওয়া হয়নি</span>'
@@ -1962,7 +2023,7 @@
                 </tr>`;
         });
 
-        const topTotalRow = doOrders.length ? `
+        const topTotalRow = visibleCount > 0 ? `
             <tr style="background:#eff6ff; font-weight:bold; color:#1e3a8a; border-bottom:2px solid #2563eb;">
                 <td>📌 সর্বমোট DO হিসাব</td>
                 <td>${fmt(grandDoQty)} ${unit}</td>
@@ -1970,13 +2031,12 @@
                 <td style="color:#dc2626;">${fmt(grandRemQty)} ${unit}</td>
                 <td>-</td>
                 <td style="color:#b91c1c;">৳ ${grandRemValue.toLocaleString()}</td>
-                <td>মোট DO সংখ্যা: ${doOrders.length} টি</td>
+                <td>মোট DO সংখ্যা: ${visibleCount} টি</td>
                 <td class="no-print">-</td>
             </tr>` : '';
 
-        tbody.innerHTML = doOrders.length ? (topTotalRow + rowsHtml) : '<tr><td colspan="8">কোনো DO এন্ট্রি নেই</td></tr>';
+        tbody.innerHTML = visibleCount > 0 ? (topTotalRow + rowsHtml) : '<tr><td colspan="8">কোনো DO এন্ট্রি পাওয়া যায়নি</td></tr>';
 
-        // Calculate Net Free Balance (Ledger Balance minus Remaining Blocked DO Value)
         if (netEl) {
             let allPay = 0, allDel = 0;
             records.forEach(r => {
@@ -1986,7 +2046,7 @@
                 }
             });
             const ledgerBal = allPay - allDel;
-            const netFreeBal = ledgerBal - grandRemValue;
+            const netFreeBal = ledgerBal - totalAllPendingValue;
             netEl.style.color = netFreeBal >= 0 ? '#15803d' : '#dc2626';
             netEl.innerText = `DO বাদে মুক্ত ব্যালেন্স: ৳ ${netFreeBal.toLocaleString()}`;
         }
