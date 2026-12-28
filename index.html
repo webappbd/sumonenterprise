@@ -1938,7 +1938,7 @@
         refreshDoDropdownAndTable();
     }
 
-    function refreshDoDropdownAndTable() {
+       function refreshDoDropdownAndTable() {
         const comp = document.getElementById('activeCompanySelect').value;
         const netEl = document.getElementById('netFreeBalanceText');
         if (comp === 'ALL') {
@@ -1966,7 +1966,27 @@
 
         sel.innerHTML = '<option value="">-- সরাসরি নতুন ডেলিভারি --</option>';
 
-        let totalAllPendingValue = 0; // For overall net free balance card
+        // Calculate Direct Deliveries (Without any DO Number) + '+ DO বসান' button
+        const noDoDeliveries = deliveries.filter(del => !String(del.noc || '').trim());
+        const noDoQty = noDoDeliveries.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+        const noDoHistory = noDoDeliveries.map(m =>
+            `• <strong>${toDMY(m.date)}</strong>: ${m.site || 'সাইট নেই'} — <strong>${fmt(m.qty)} ${unit}</strong> ` +
+            `<button type="button" class="no-print" onclick="assignDoToDirectDelivery(${m.id})" style="background:#2563eb; color:white; border:none; border-radius:4px; padding:1px 6px; font-size:11px; cursor:pointer; margin-left:4px;">+ DO বসান</button>`
+        ).join('<br>');
+
+        const noDoRowHtml = noDoQty > 0 ? `
+            <tr style="background:#fefce8; border-bottom:1px solid #fde047;">
+                <td><strong>⚠️ DO ছাড়া ডেলিভারি</strong><br><small>(সরাসরি নেওয়া মাল)</small></td>
+                <td>-</td>
+                <td style="color:#d97706; font-weight:bold;">${fmt(noDoQty)} ${unit}</td>
+                <td>-</td>
+                <td>-</td>
+                <td>-</td>
+                <td style="font-size:12px; line-height:1.6;">${noDoHistory}</td>
+                <td class="no-print">-</td>
+            </tr>` : '';
+
+        let totalAllPendingValue = 0;
         let grandDoQty = 0, grandTakenQty = 0, grandRemQty = 0, grandRemValue = 0, visibleCount = 0;
         let rowsHtml = '';
 
@@ -2015,7 +2035,7 @@
                     <td><strong>${d.noc}</strong><br><small>${toDMY(d.date)} (${d.sourceType || ''})</small></td>
                     <td><strong>${fmt(d.qty)} ${unit}</strong></td>
                     <td style="color:#16a34a; font-weight:bold;">${fmt(takenQty)} ${unit}</td>
-                    <td style="color:${remQty > 0 ? '#dc2626' : '#16a34a'}; font-weight:bold;">${fmt(remQty)} ${unit}</td>
+                    <td style="color:${remQty > 0 ? '#dc2626' : (remQty < 0 ? '#b91c1c' : '#16a34a')}; font-weight:bold;">${fmt(remQty)} ${unit}</td>
                     <td>৳ ${rateNum.toLocaleString()}</td>
                     <td style="color:#b91c1c; font-weight:bold;">৳ ${remValue.toLocaleString()}</td>
                     <td style="font-size:12px; line-height:1.5;">${historyHtml}</td>
@@ -2023,19 +2043,20 @@
                 </tr>`;
         });
 
-        const topTotalRow = visibleCount > 0 ? `
+        const totalCombinedTaken = grandTakenQty + noDoQty;
+        const topTotalRow = (visibleCount > 0 || noDoQty > 0) ? `
             <tr style="background:#eff6ff; font-weight:bold; color:#1e3a8a; border-bottom:2px solid #2563eb;">
-                <td>📌 সর্বমোট DO হিসাব</td>
+                <td>📌 সর্বমোট DO ও ডেলিভারি</td>
                 <td>${fmt(grandDoQty)} ${unit}</td>
-                <td style="color:#16a34a;">${fmt(grandTakenQty)} ${unit}</td>
-                <td style="color:#dc2626;">${fmt(grandRemQty)} ${unit}</td>
+                <td style="color:#16a34a;">${fmt(totalCombinedTaken)} ${unit}</td>
+                <td style="color:${grandRemQty > 0 ? '#dc2626' : (grandRemQty < 0 ? '#b91c1c' : '#16a34a')};">${fmt(grandRemQty)} ${unit}</td>
                 <td>-</td>
                 <td style="color:#b91c1c;">৳ ${grandRemValue.toLocaleString()}</td>
-                <td>মোট DO সংখ্যা: ${visibleCount} টি</td>
+                <td>DO সংখ্যা: ${visibleCount} টি ${noDoQty > 0 ? '| DO ছাড়া: ' + fmt(noDoQty) + ' ' + unit : ''}</td>
                 <td class="no-print">-</td>
             </tr>` : '';
 
-        tbody.innerHTML = visibleCount > 0 ? (topTotalRow + rowsHtml) : '<tr><td colspan="8">কোনো DO এন্ট্রি পাওয়া যায়নি</td></tr>';
+        tbody.innerHTML = (visibleCount > 0 || noDoQty > 0) ? (topTotalRow + noDoRowHtml + rowsHtml) : '<tr><td colspan="8">কোনো DO এন্ট্রি পাওয়া যায়নি</td></tr>';
 
         if (netEl) {
             let allPay = 0, allDel = 0;
@@ -2050,6 +2071,16 @@
             netEl.style.color = netFreeBal >= 0 ? '#15803d' : '#dc2626';
             netEl.innerText = `DO বাদে মুক্ত ব্যালেন্স: ৳ ${netFreeBal.toLocaleString()}`;
         }
+    }
+
+    async function assignDoToDirectDelivery(delId) {
+        const rec = records.find(r => r.id === delId);
+        if (!rec) return;
+        const doNo = prompt(`${toDMY(rec.date)} তারিখের ${rec.qty} পরিমাণ ডেলিভারির জন্য DO নম্বর লিখুন:`);
+        if (!doNo || !doNo.trim()) return;
+        rec.noc = doNo.trim();
+        await pushToCloud("UPDATE", rec);
+        alert(`✅ DO নম্বর (${rec.noc}) যুক্ত হয়ে হিসাব আপডেট হয়েছে!`);
     }
 
     function onSelectLinkedDo() {
