@@ -251,6 +251,7 @@
             <div class="card green"><h3>মোট পেমেন্ট (জমা)</h3><div class="amount" id="totalPayment">৳ 0</div></div>
             <div class="card orange"><h3>মোট মাল ডেলিভারি</h3><div class="amount" id="totalDelivery">৳ 0</div></div>
             <div class="card"><h3>অবশিষ্ট ব্যালেন্স</h3><div class="amount" id="inHandBalance">৳ 0</div></div>
+                        <div id="netFreeBalanceText" style="font-size:11.5px; font-weight:bold; margin-top:4px; color:#475569;"></div>
         </div>
 
         <div id="allCompaniesOverview" class="card" style="border-top:none; display:none;">
@@ -343,10 +344,12 @@
                                 <th>ডেলিভারি হয়েছে</th>
                                 <th>অবশিষ্ট (বাকি DO)</th>
                                 <th>রেট</th>
-                                <th>কবে কোথায় কতটুকু নেওয়া হয়েছে</th>
+                                <th>বাকি DO মূল্য (৳)</th>
+                                <th>কবে কোথায় কতটুকু নেওয়া হয়েছে (বিস্তারিত)</th>
                                 <th class="no-print">অ্যাকশন</th>
                             </tr>
                         </thead>
+
                         <tbody id="doTopSummary"></tbody>
                         <tbody id="doSummaryBody"></tbody>
                     </table>
@@ -1896,9 +1899,13 @@
         document.getElementById('doSubmitBtn').innerText = '📌 DO সেভ করুন';
         document.getElementById('doCancelBtn').style.display = 'none';
     }
-    function refreshDoDropdownAndTable() {
+       function refreshDoDropdownAndTable() {
         const comp = document.getElementById('activeCompanySelect').value;
-        if (comp === 'ALL') return;
+        const netEl = document.getElementById('netFreeBalanceText');
+        if (comp === 'ALL') {
+            if (netEl) netEl.innerText = '';
+            return;
+        }
 
         const isCem = getCompanyType(comp).includes('সিমেন্ট');
         const unit = isCem ? 'ব্যাগ' : 'টন';
@@ -1913,7 +1920,7 @@
 
         sel.innerHTML = '<option value="">-- সরাসরি নতুন ডেলিভারি --</option>';
 
-        let grandDoQty = 0, grandTakenQty = 0, grandRemQty = 0;
+        let grandDoQty = 0, grandTakenQty = 0, grandRemQty = 0, grandRemValue = 0;
         let rowsHtml = '';
 
         doOrders.sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -1922,10 +1929,13 @@
             const matchedDels = deliveries.filter(del => String(del.noc || '').trim().toLowerCase() === String(d.noc || '').trim().toLowerCase());
             const takenQty = matchedDels.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
             const remQty = Math.max(0, (Number(d.qty) || 0) - takenQty);
+            const rateNum = Number(d.rate) || 0;
+            const remValue = Math.round(remQty * rateNum);
 
             grandDoQty += (Number(d.qty) || 0);
             grandTakenQty += takenQty;
             grandRemQty += remQty;
+            grandRemValue += remValue;
 
             if (remQty > 0) {
                 sel.innerHTML += `<option value="${d.id}" data-noc="${d.noc}" data-rate="${d.rate}" data-src="${d.sourceType || ''}">${d.noc} (মোট: ${fmt(d.qty)} | বাকি: ${fmt(remQty)} ${unit})</option>`;
@@ -1945,7 +1955,8 @@
                     <td><strong>${fmt(d.qty)} ${unit}</strong></td>
                     <td style="color:#16a34a; font-weight:bold;">${fmt(takenQty)} ${unit}</td>
                     <td style="color:${remQty > 0 ? '#dc2626' : '#16a34a'}; font-weight:bold;">${fmt(remQty)} ${unit}</td>
-                    <td>৳ ${d.rate}</td>
+                    <td>৳ ${rateNum.toLocaleString()}</td>
+                    <td style="color:#b91c1c; font-weight:bold;">৳ ${remValue.toLocaleString()}</td>
                     <td style="font-size:12px; line-height:1.5;">${historyHtml}</td>
                     <td class="no-print">${actionBtns}</td>
                 </tr>`;
@@ -1958,11 +1969,27 @@
                 <td style="color:#16a34a;">${fmt(grandTakenQty)} ${unit}</td>
                 <td style="color:#dc2626;">${fmt(grandRemQty)} ${unit}</td>
                 <td>-</td>
+                <td style="color:#b91c1c;">৳ ${grandRemValue.toLocaleString()}</td>
                 <td>মোট DO সংখ্যা: ${doOrders.length} টি</td>
                 <td class="no-print">-</td>
             </tr>` : '';
 
-        tbody.innerHTML = doOrders.length ? (topTotalRow + rowsHtml) : '<tr><td colspan="7">কোনো DO এন্ট্রি নেই</td></tr>';
+        tbody.innerHTML = doOrders.length ? (topTotalRow + rowsHtml) : '<tr><td colspan="8">কোনো DO এন্ট্রি নেই</td></tr>';
+
+        // Calculate Net Free Balance (Ledger Balance minus Remaining Blocked DO Value)
+        if (netEl) {
+            let allPay = 0, allDel = 0;
+            records.forEach(r => {
+                if (r.company.toLowerCase() === comp.toLowerCase()) {
+                    if (r.type === 'PAYMENT') allPay += r.amount;
+                    else if (r.type === 'DELIVERY') allDel += r.amount;
+                }
+            });
+            const ledgerBal = allPay - allDel;
+            const netFreeBal = ledgerBal - grandRemValue;
+            netEl.style.color = netFreeBal >= 0 ? '#15803d' : '#dc2626';
+            netEl.innerText = `DO বাদে মুক্ত ব্যালেন্স: ৳ ${netFreeBal.toLocaleString()}`;
+        }
     }
 
     function onSelectLinkedDo() {
