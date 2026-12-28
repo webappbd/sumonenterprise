@@ -1977,7 +1977,6 @@
             const takenQty = matchedDels.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
             const remQty = (Number(d.qty) || 0) - takenQty;
             const rateNum = Number(d.rate) || 0;
-            const remValue = Math.round(remQty * rateNum);
             const remValue = remQty > 0 ? Math.round(remQty * rateNum) : 0;
 
             totalAllPendingValue += remValue;
