@@ -250,8 +250,8 @@
         <div class="summary-grid">
             <div class="card green"><h3>মোট পেমেন্ট (জমা)</h3><div class="amount" id="totalPayment">৳ 0</div></div>
             <div class="card orange"><h3>মোট মাল ডেলিভারি</h3><div class="amount" id="totalDelivery">৳ 0</div></div>
-            <div class="card"><h3>অবশিষ্ট ব্যালেন্স</h3><div class="amount" id="inHandBalance">৳ 0</div></div>
-                        <div id="netFreeBalanceText" style="font-size:11.5px; font-weight:bold; margin-top:4px; color:#475569;"></div>
+            <div class="card"><h3>অবশিষ্ট ব্যালেন্স</h3><div class="amount" id="inHandBalance">৳ 0</div>
+                        <div id="netFreeBalanceText" style="font-size:11.5px; font-weight:bold; margin-top:4px; color:#475569;"></div></div>
         </div>
 
         <div id="allCompaniesOverview" class="card" style="border-top:none; display:none;">
@@ -1765,10 +1765,6 @@
             if (filterSite !== 'ALL' && (r.site || '') !== filterSite) return;
             if (filterSource !== 'ALL' && r.type === 'DELIVERY' && !(r.sourceType || '').includes(filterSource)) return;
             if (filterSource !== 'ALL' && r.type === 'PAYMENT') return;
-                        const isPayTabActive = document.getElementById('paymentTab').style.display === 'block';
-            const isDelTabActive = document.getElementById('deliveryTab').style.display === 'block';
-            if (isPayTabActive && r.type !== 'PAYMENT') return;
-            if (isDelTabActive && r.type !== 'DELIVERY') return;
 
             if (filterType !== 'ALL' && r.type !== filterType) return;
 
@@ -1788,6 +1784,10 @@
                 filteredQty += r.qty;
                 totalRent += (r.truckRent || 0);
             }
+            const isPayTabActive = document.getElementById('paymentTab').style.display === 'block';
+            const isDelTabActive = document.getElementById('deliveryTab').style.display === 'block';
+            if (isPayTabActive && r.type !== 'PAYMENT') return;
+            if (isDelTabActive && r.type !== 'DELIVERY') return;
 
             const actionBtns = currentUser === "ADMIN"
                 ? `<button class="btn-edit" onclick="editRecord(${r.id})">এডিট</button><button class="btn-del" onclick="deleteRecord(${r.id})">মুছুন</button>`
