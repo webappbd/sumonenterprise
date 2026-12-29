@@ -739,10 +739,11 @@
     const firstDayMonthISO = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, '0')}-01`;
     const firstDayMonthDMY = toDMY(firstDayMonthISO);
 
-    ['filterFromPicker', 'repFromPicker'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = firstDayMonthISO; });
-    ['filterFromText', 'repFromDate'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = firstDayMonthDMY; });
-    ['filterToPicker', 'repToPicker'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = todayISO; });
-    ['filterToText', 'repToDate'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = todayDMY; });
+    ['filterFromPicker', 'repFromPicker', 'doFromPicker'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = firstDayMonthISO; });
+    ['filterFromText', 'repFromDate', 'doFromDate'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = firstDayMonthDMY; });
+    ['filterToPicker', 'repToPicker', 'doToPicker'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = todayISO; });
+    ['filterToText', 'repToDate', 'doToDate'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = todayDMY; });
+
 
     function resetReportToAllDates() {
         document.getElementById('repFromPicker').value = '';
