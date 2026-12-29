@@ -198,6 +198,28 @@
         body.print-do #doManagerTab, body.print-do #doManagerTab * { visibility: visible; }
         body.print-do #doManagerTab { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; }
         body.print-do .no-print { display: none !important; }
+        /* Auto-disappearing Toast Notification */
+        #toastBox {
+            position: fixed;
+            bottom: 24px;
+            right: 20px;
+            background: #16a34a;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        #toastBox.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
 
     </style>
 </head>
@@ -1299,7 +1321,7 @@
         if (autoCreatedDo) {
             await pushToCloud("ADD", autoCreatedDo);
         }
-        alert('তথ্য সেভ হয়েছে!');
+        showToast('✅ তথ্য সেভ হয়েছে!');
          });
 
     document.getElementById('paymentForm').addEventListener('submit', async function(e) {
@@ -1321,7 +1343,7 @@
         };
         resetPayForm();
         await pushToCloud(editId ? "UPDATE" : "ADD", entry);
-        alert('পেমেন্ট সেভ হয়েছে!');
+        showToast('পেমেন্ট সেভ হয়েছে!');
     });
 
         function renderCompanyReport() {
@@ -1899,7 +1921,7 @@
         };
         resetDoForm();
         await pushToCloud(editId ? 'UPDATE' : 'ADD', entry);
-        alert(`✅ ${doNo} (${qty}) ${editId ? 'আপডেট' : 'সেভ'} হয়েছে!`);
+        showToast(`✅ ${doNo} (${qty}) ${editId ? 'আপডেট' : 'সেভ'} হয়েছে!`);
     });
 
     function editDoRecord(id) {
@@ -2080,7 +2102,7 @@
         if (!doNo || !doNo.trim()) return;
         rec.noc = doNo.trim();
         await pushToCloud("UPDATE", rec);
-        alert(`✅ DO নম্বর (${rec.noc}) যুক্ত হয়ে হিসাব আপডেট হয়েছে!`);
+        showToast(`✅ DO নম্বর (${rec.noc}) যুক্ত হয়ে হিসাব আপডেট হয়েছে!`);
     }
 
     function onSelectLinkedDo() {
@@ -2111,6 +2133,20 @@
             navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
     }
+        function showToast(msg, isError = false) {
+        const box = document.getElementById('toastBox');
+        if (!box) return;
+        box.innerText = msg;
+        box.style.background = isError ? '#dc2626' : '#16a34a';
+        box.classList.add('show');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => {
+            box.classList.remove('show');
+        }, 2200);
+    }
+
 </script>
+  <div id="toastBox">✅ সেভ হয়েছে!</div>
+  
 </body>
 </html>
