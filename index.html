@@ -1989,7 +1989,12 @@
         sel.innerHTML = '<option value="">-- সরাসরি নতুন ডেলিভারি --</option>';
 
         // Calculate Direct Deliveries (Without any DO Number) + '+ DO বসান' button
-        const noDoDeliveries = deliveries.filter(del => !String(del.noc || '').trim());
+        const noDoDeliveries = deliveries.filter(del =>
+            !String(del.noc || '').trim() &&
+            (!doFromISO || del.date >= doFromISO) &&
+            (!doToISO || del.date <= doToISO)
+        );
+
         const noDoQty = noDoDeliveries.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
         const noDoHistory = noDoDeliveries.map(m =>
             `• <strong>${toDMY(m.date)}</strong>: ${m.site || 'সাইট নেই'} — <strong>${fmt(m.qty)} ${unit}</strong> ` +
